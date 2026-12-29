@@ -1,3 +1,5 @@
+import { isAppAddress } from './page'
+import { bandText } from './risk'
 import { describe, expect, it, vi } from 'vitest'
 import { assess } from '../api/sample/risk'
 import { readDemoWeather } from './demo'
@@ -137,4 +139,14 @@ it('never plays before the departure when the first frame is older than the clic
   frames[0](performance.now() - 20)
   expect(clock.getHour()).toBe(0)
   vi.unstubAllGlobals()
+})
+
+it.each([
+  ['/', '', false], ['/app', '', true], ['/app/', '?demo=storm', true], ['/', '?demo=storm', true], ['/', '?utm=x', false], ['/apple', '', false],
+])('opens the app at %s%s: %s', (pathname, search, expected) => expect(isAppAddress({ pathname, search })).toBe(expected))
+
+it('writes the risk bands of the brief', () => {
+  expect(([1, 2, 3, 4, 5] as const).map((level) => bandText('wind', level))).toEqual(['Under 25', '25 to 34', '35 to 44', '45 to 54', '55 or more'])
+  expect(bandText('rain', 2)).toBe('0.10 to 0.25')
+  expect(bandText('snow', 5)).toBe('Over 3.0')
 })

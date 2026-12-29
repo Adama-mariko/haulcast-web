@@ -20,12 +20,14 @@ This is the main repository. The project has three:
 - A heatmap along the routes for risk, wind, rain or snow, with a slider and playback from 0 to 48 hours after departure
 - Works on phones
 
+The landing page is at `/` and the app at `/app`.
+
 ## See every risk level
 
 Real weather is often calm. These addresses use real roads with invented weather, and show a "Demo weather" label:
 
-- `/?demo=storm`: one No Travel route, one Severe route and a safe one
-- `/?demo=closed`: no safe route
+- `/app?demo=storm`: one No Travel route, one Severe route and a safe one
+- `/app?demo=closed`: no safe route
 
 ## How it works
 
