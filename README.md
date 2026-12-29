@@ -3,6 +3,8 @@
 Compares three truck routes across the US, checks the weather at the truck's ETA every 10, 25 or 50 miles, and
 recommends the safest one. The map shows the routes, checkpoints, risk levels, ETAs and a 48-hour weather heatmap.
 
+**Live app: https://haulcast.dmsmariko.workers.dev**
+
 This is the main repository. The project has three:
 
 | Repository | Role |
@@ -26,8 +28,8 @@ The landing page is at `/` and the app at `/app`.
 
 Real weather is often calm. These addresses use real roads with invented weather, and show a "Demo weather" label:
 
-- `/app?demo=storm`: one No Travel route, one Severe route and a safe one
-- `/app?demo=closed`: no safe route
+- [`/app?demo=storm`](https://haulcast.dmsmariko.workers.dev/app?demo=storm): one No Travel route, one Severe route and a safe one
+- [`/app?demo=closed`](https://haulcast.dmsmariko.workers.dev/app?demo=closed): no safe route
 
 ## How it works
 
