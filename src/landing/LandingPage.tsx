@@ -10,6 +10,7 @@ import { alpha } from '@mui/material/styles'
 import Typography from '@mui/material/Typography'
 import { NAV, SOURCE_CODE, SOURCES } from './content'
 import { Hero } from './Hero'
+import { MobileMenu } from './MobileMenu'
 import { Logo, PlanButton } from './parts'
 import { heading } from './style'
 import { Example, Features, HowItWorks, RiskLimits } from './sections'
@@ -27,6 +28,7 @@ function Header() {
             {NAV.map(({ label, target }) => <Button key={target} href={`#${target}`} color="inherit" sx={{ minHeight: 44, px: 2 }}>{label}</Button>)}
           </Stack>
           <PlanButton />
+          <MobileMenu />
         </Stack>
       </Container>
     </AppBar>

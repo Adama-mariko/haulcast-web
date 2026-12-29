@@ -105,8 +105,8 @@ export function HowItWorks() {
 export function RiskLimits() {
   return (
     <Section id="risk-limits" title="Clear limits, not guesses" intro="Each checkpoint takes the worst of wind, rain and snow. A route with any No Travel weather is never recommended.">
-      <Box sx={{ display: 'grid', gridTemplateColumns: { md: 'minmax(0, 8fr) minmax(0, 5fr)' }, gap: 2.5 }}>
-        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 2 }, py: 1 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 8fr) minmax(0, 5fr)' }, gap: 2.5 }}>
+        <Paper variant="outlined" sx={{ px: { xs: 1, sm: 2 }, py: 1, minWidth: 0, overflowX: 'auto' }}>
           <Table sx={{ '& th, & td': { px: { xs: 0.5, sm: 2 }, whiteSpace: 'nowrap', borderColor: 'divider' }, '& td': { fontSize: { xs: '0.8125rem', sm: '0.9375rem' } }, '& tbody tr:last-of-type td': { borderBottom: 0 } }}>
             <TableHead>
               <TableRow>
