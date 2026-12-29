@@ -21,9 +21,9 @@ function Header() {
       position="sticky" elevation={0}
       sx={(theme) => ({ bgcolor: alpha(theme.palette.background.default, 0.85), backgroundImage: 'none', backdropFilter: 'blur(12px)', borderBottom: 1, borderColor: 'divider', color: 'text.primary' })}
     >
-      <Container maxWidth="lg" sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.25 }}>
+      <Container maxWidth={false} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: { md: 5 }, py: 1.25 }}>
         <Logo />
-        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center' }}>
           <Stack component="nav" aria-label="Page sections" direction="row" spacing={1} sx={{ display: { xs: 'none', md: 'flex' }, pr: 1.5 }}>
             {NAV.map(({ label, target }) => <Button key={target} href={`#${target}`} color="inherit" sx={{ minHeight: 44, px: 2 }}>{label}</Button>)}
           </Stack>
