@@ -17,6 +17,16 @@ export const THRESHOLDS = {
   snow: [0.5, 1, 2, 3],
 } as const
 
+/** The range of one level, such as "25 to 34". Wind limits are whole numbers, so bands do not share a value. */
+export function bandText(kind: keyof typeof THRESHOLDS, level: RiskLevel): string {
+  const digits = { wind: 0, rain: 2, snow: 1 }[kind]
+  const limits = THRESHOLDS[kind].map((limit) => limit.toFixed(digits))
+  if (level === 1) return `Under ${limits[0]}`
+  if (level === 5) return kind === 'wind' ? `${limits[3]} or more` : `Over ${limits[3]}`
+  const upper = kind === 'wind' ? String(THRESHOLDS.wind[level - 1] - 1) : limits[level - 1]
+  return `${limits[level - 2]} to ${upper}`
+}
+
 /** What the load weight changes, in the driver's words. */
 export function loadRuleHint(loadLb: number): { text: string; level: RiskLevel | null } {
   if (loadLb > 40_000) {

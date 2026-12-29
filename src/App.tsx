@@ -121,7 +121,7 @@ export default function App() {
         <Box hidden={view !== 'plan'}>
           <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 2.5, py: 1.75 }}>
             <RouteIcon color="primary" />
-            <Typography variant="h2" component="p">SafeHaul</Typography>
+            <Typography variant="h2" component="p">HaulCast</Typography>
           </Stack>
           <Divider />
           {trip.loading && <LoadingPanel onCancel={trip.cancel} />}

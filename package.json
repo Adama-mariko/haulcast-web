@@ -1,5 +1,5 @@
 {
-  "name": "safehaul-web",
+  "name": "haulcast-web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -16,6 +16,7 @@
     "@emotion/styled": "^11.14.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@fontsource-variable/overpass": "^6.0.1",
     "@mui/icons-material": "^9.6.0",
     "@mui/material": "^9.6.0",
     "@mui/x-date-pickers": "^9.20.0",

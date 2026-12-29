@@ -1,4 +1,4 @@
-# SafeHaul: weather-aware truck routing
+# HaulCast: weather-aware truck routing
 
 Compares three truck routes across the US, checks the weather at the truck's ETA every 10, 25 or 50 miles, and
 recommends the safest one. The map shows the routes, checkpoints, risk levels, ETAs and a 48-hour weather heatmap.
@@ -7,9 +7,9 @@ This is the main repository. The project has three:
 
 | Repository | Role |
 | --- | --- |
-| **safehaul-web** (this one) | React, Material UI and MapLibre interface |
-| [safehaul-api](https://github.com/Adama-mariko/safehaul-api) | Django REST API with routing, weather, risk rules and recommendation |
-| [safehaul-infra](https://github.com/Adama-mariko/safehaul-infra) | Cloudflare deployment, with Django in a Docker container |
+| **haulcast-web** (this one) | React, Material UI and MapLibre interface |
+| [haulcast-api](https://github.com/Adama-mariko/haulcast-api) | Django REST API with routing, weather, risk rules and recommendation |
+| [haulcast-infra](https://github.com/Adama-mariko/haulcast-infra) | Cloudflare deployment, with Django in a Docker container |
 
 ## Features
 
@@ -20,12 +20,14 @@ This is the main repository. The project has three:
 - A heatmap along the routes for risk, wind, rain or snow, with a slider and playback from 0 to 48 hours after departure
 - Works on phones
 
+The landing page is at `/` and the app at `/app`.
+
 ## See every risk level
 
 Real weather is often calm. These addresses use real roads with invented weather, and show a "Demo weather" label:
 
-- `/?demo=storm`: one No Travel route, one Severe route and a safe one
-- `/?demo=closed`: no safe route
+- `/app?demo=storm`: one No Travel route, one Severe route and a safe one
+- `/app?demo=closed`: no safe route
 
 ## How it works
 
@@ -43,8 +45,8 @@ All rules run in Django. The browser only draws the result, so the slider needs 
 No API key is needed. Clone the repositories side by side:
 
 ```bash
-git clone https://github.com/Adama-mariko/safehaul-api.git backend
-git clone https://github.com/Adama-mariko/safehaul-web.git frontend
+git clone https://github.com/Adama-mariko/haulcast-api.git backend
+git clone https://github.com/Adama-mariko/haulcast-web.git frontend
 ```
 
 In a first terminal, with Python 3.12 or newer:
@@ -82,7 +84,7 @@ npm run build
 - Routes come from a public car-routing server. They ignore low bridges, truck weight limits and rest stops, and the app
   says so.
 
-The [API README](https://github.com/Adama-mariko/safehaul-api#decisions) explains these and the other choices.
+The [API README](https://github.com/Adama-mariko/haulcast-api#decisions) explains these and the other choices.
 
 ## Data source
 
