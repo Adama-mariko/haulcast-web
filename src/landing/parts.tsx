@@ -29,7 +29,7 @@ export function Logo() {
 
 export function PlanButton({ large = false }: { large?: boolean }) {
   return (
-    <Button href={APP_PATH} variant="contained" size={large ? 'large' : 'medium'} sx={{ minHeight: large ? 54 : 44, px: large ? 4 : 2.5, fontSize: large ? '1.0625rem' : undefined }}>
+    <Button href={APP_PATH} variant="contained" size={large ? 'large' : 'medium'} sx={{ minHeight: large ? 54 : 44, px: large ? 4 : { xs: 1.75, sm: 2.5 }, whiteSpace: 'nowrap', fontSize: large ? '1.0625rem' : undefined }}>
       Plan a trip
     </Button>
   )

@@ -1,5 +1,7 @@
+import HomeIcon from '@mui/icons-material/Home'
 import RouteIcon from '@mui/icons-material/Route'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Divider from '@mui/material/Divider'
 import Paper from '@mui/material/Paper'
@@ -19,6 +21,7 @@ import { PlanForm } from './components/PlanForm'
 import { RoutesPanel } from './components/RoutesPanel'
 import { readDemoWeather } from './lib/demo'
 import { useTrip } from './hooks/useTrip'
+import { HOME_PATH } from './lib/page'
 import { createForecastClock } from './lib/forecastClock'
 import type { HeatmapLayer, TripRequest } from './types'
 
@@ -119,9 +122,10 @@ export default function App() {
       >
         {/* The form stays mounted so its values survive a round trip to the results. */}
         <Box hidden={view !== 'plan'}>
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', px: 2.5, py: 1.75 }}>
+          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', pl: 2.5, pr: 1.25, py: 0.5 }}>
             <RouteIcon color="primary" />
-            <Typography variant="h2" component="p">HaulCast</Typography>
+            <Typography variant="h2" component="p" sx={{ flex: 1 }}>HaulCast</Typography>
+            <Button href={HOME_PATH} color="inherit" startIcon={<HomeIcon />} sx={{ minHeight: 44, px: 1.5 }}>Home</Button>
           </Stack>
           <Divider />
           {trip.loading && <LoadingPanel onCancel={trip.cancel} />}
