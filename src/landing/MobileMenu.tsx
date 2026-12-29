@@ -16,7 +16,7 @@ export function MobileMenu() {
     <>
       <IconButton
         aria-label={open ? 'Close menu' : 'Open menu'} aria-haspopup="menu" aria-expanded={open} color="inherit"
-        onClick={(event) => setAnchor(event.currentTarget)} sx={{ width: 44, height: 44, display: { md: 'none' } }}
+        onClick={(event) => setAnchor(event.currentTarget)} edge="end" sx={{ width: 44, height: 44, display: { md: 'none' } }}
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </IconButton>
