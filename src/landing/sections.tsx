@@ -15,6 +15,7 @@ import { bandText, RISK, RISK_LEVELS } from '../lib/risk'
 import { FEATURES, LOAD_RULES, STEPS } from './content'
 import { EXAMPLE, worstLevel } from './example'
 import { Card, IconTile, RiskBar, Section } from './parts'
+import { Reveal } from './Reveal'
 import { glow, heading } from './style'
 
 const LONGEST = Math.max(...EXAMPLE.map((route) => route.minutes))
@@ -37,7 +38,7 @@ export function Example() {
                 </Typography>
                 <Typography sx={{ fontWeight: 600, color: RISK[worstLevel(route)].text }}>{route.outcome}</Typography>
               </Stack>
-              <Box sx={{ width: `${(route.minutes / LONGEST) * 100}%` }}><RiskBar levels={route.levels} height={28} /></Box>
+              <Box sx={{ width: `${(route.minutes / LONGEST) * 100}%` }}><RiskBar levels={route.levels} height={28} minutes={route.minutes} delay={300} /></Box>
             </Box>
           ))}
         </Stack>
@@ -53,21 +54,25 @@ export function Example() {
 export function Features() {
   return (
     <Section id="features" title="Everything you need to make the call" intro="Routes, risk and weather on one screen, on your computer or your phone.">
-      <Box component="picture" sx={{ display: 'block', textAlign: 'center', mb: { xs: 5, md: 8 } }}>
-        <source media="(max-width: 599px)" srcSet="/landing/app-phone.webp" width={780} height={1688} />
-        <Box
-          component="img" src="/landing/app-desktop.webp" width={2880} height={1800} loading="lazy"
-          alt="SafeHaul showing three compared routes, the recommended one, the weather map and the forecast slider."
-          sx={{ width: { xs: 'min(100%, 320px)', sm: 1 }, maxWidth: 1040, height: 'auto', borderRadius: 1.5, boxShadow: glow }}
-        />
-      </Box>
+      <Reveal>
+        <Box component="picture" sx={{ display: 'block', textAlign: 'center', mb: { xs: 5, md: 8 } }}>
+          <source media="(max-width: 599px)" srcSet="/landing/app-phone.webp" width={780} height={1688} />
+          <Box
+            component="img" src="/landing/app-desktop.webp" width={2880} height={1800} loading="lazy"
+            alt="SafeHaul showing three compared routes, the recommended one, the weather map and the forecast slider."
+            sx={{ width: { xs: 'min(100%, 320px)', sm: 1 }, maxWidth: 1040, height: 'auto', borderRadius: 1.5, boxShadow: glow }}
+          />
+        </Box>
+      </Reveal>
       <Box sx={{ display: 'grid', gridTemplateColumns: { sm: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
-        {FEATURES.map(({ icon, title, text }) => (
-          <Card key={title}>
-            <IconTile icon={icon} />
-            <Typography variant="h3" sx={{ ...heading, ...cardTitle }}>{title}</Typography>
-            <Typography color="textSecondary" sx={{ mt: 1, lineHeight: 1.6 }}>{text}</Typography>
-          </Card>
+        {FEATURES.map(({ icon, title, text }, i) => (
+          <Reveal key={title} delay={(i % 3) * 110}>
+            <Card>
+              <IconTile icon={icon} />
+              <Typography variant="h3" sx={{ ...heading, ...cardTitle }}>{title}</Typography>
+              <Typography color="textSecondary" sx={{ mt: 1, lineHeight: 1.6 }}>{text}</Typography>
+            </Card>
+          </Reveal>
         ))}
       </Box>
     </Section>
@@ -80,14 +85,16 @@ export function HowItWorks() {
       <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: { md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
         {STEPS.map(({ icon, title, text }, i) => (
           <Box component="li" key={title}>
-            <Card>
-              <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                <IconTile icon={icon} size={56} />
-                <Typography aria-hidden sx={{ ...heading, fontSize: '3.5rem', lineHeight: 1, color: 'divider' }}>{i + 1}</Typography>
-              </Stack>
-              <Typography variant="h3" sx={{ ...heading, ...cardTitle }}>{title}</Typography>
-              <Typography color="textSecondary" sx={{ mt: 1, lineHeight: 1.6 }}>{text}</Typography>
-            </Card>
+            <Reveal delay={i * 160}>
+              <Card>
+                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                  <IconTile icon={icon} size={56} />
+                  <Typography aria-hidden sx={{ ...heading, fontSize: '3.5rem', lineHeight: 1, color: 'divider' }}>{i + 1}</Typography>
+                </Stack>
+                <Typography variant="h3" sx={{ ...heading, ...cardTitle }}>{title}</Typography>
+                <Typography color="textSecondary" sx={{ mt: 1, lineHeight: 1.6 }}>{text}</Typography>
+              </Card>
+            </Reveal>
           </Box>
         ))}
       </Box>

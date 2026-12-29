@@ -11,7 +11,8 @@ import { RISK } from '../lib/risk'
 import { FACTS, PROMISES } from './content'
 import { EXAMPLE, worstLevel } from './example'
 import { IconTile, PlanButton, RiskBar } from './parts'
-import { glow, heading } from './style'
+import { DrivingTruck } from './DrivingTruck'
+import { arrive, glow, heading } from './style'
 
 const VERDICT = { 1: 'Recommended', 4: 'Severe', 5: 'Do not drive' } as Record<number, string>
 
@@ -35,7 +36,7 @@ function RoutesPanel() {
                 <Typography variant="caption" sx={{ fontWeight: 600 }}>{route.id}: {formatDuration(route.minutes * 60)}</Typography>
                 <Typography variant="caption" sx={{ fontWeight: 600, color: RISK[worst].text }}>{VERDICT[worst]}</Typography>
               </Stack>
-              <RiskBar levels={route.levels} height={8} />
+              <RiskBar levels={route.levels} height={8} minutes={route.minutes} delay={900} />
             </Box>
           )
         })}
@@ -55,7 +56,7 @@ export function Hero() {
     >
       <Container maxWidth="lg">
         <Box sx={{ display: 'grid', gridTemplateColumns: { md: 'minmax(0, 11fr) minmax(0, 13fr)' }, alignItems: 'center', gap: { xs: 5, md: 5, lg: 10 } }}>
-          <Box>
+          <Box sx={arrive(0)}>
             <Typography variant="h1" sx={{ ...heading, fontSize: { xs: '2.625rem', sm: '3.25rem', md: '3rem', lg: '3.75rem' }, lineHeight: 1.04 }}>
               Know the weather before your truck gets there
             </Typography>
@@ -75,12 +76,15 @@ export function Hero() {
               <Button href="#how-it-works" variant="outlined" size="large" sx={{ minHeight: 54, px: 3 }}>See how it works</Button>
             </Stack>
           </Box>
-          <Box component="figure" sx={{ m: 0, position: 'relative' }}>
-            <Box
-              component="img" src="/landing/routes-map.webp" width={1600} height={1460} fetchPriority="high"
-              alt="Map of three routes from Dallas to Denver. Route A crosses No Travel weather, Route B crosses Severe weather, and Route C is clear."
-              sx={{ display: 'block', width: 1, height: 'auto', borderRadius: 1.5, boxShadow: glow }}
-            />
+          <Box component="figure" sx={{ m: 0, position: 'relative', ...arrive(200) }}>
+            <Box sx={{ position: 'relative' }}>
+              <Box
+                component="img" src="/landing/routes-map.webp" width={1600} height={1460} fetchPriority="high"
+                alt="Map of three routes from Dallas to Denver. Route A crosses No Travel weather, Route B crosses Severe weather, and Route C is clear."
+                sx={{ display: 'block', width: 1, height: 'auto', borderRadius: 1.5, boxShadow: glow }}
+              />
+              <DrivingTruck />
+            </Box>
             <RoutesPanel />
             <Typography
               component="figcaption" variant="caption" color="textSecondary"
@@ -90,7 +94,7 @@ export function Hero() {
             </Typography>
           </Box>
         </Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { sm: 'repeat(3, 1fr)' }, gap: 2, mt: { xs: 6, md: 12 } }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { sm: 'repeat(3, 1fr)' }, gap: 2, mt: { xs: 6, md: 12 }, ...arrive(400) }}>
           {FACTS.map(({ icon, value, label }) => (
             <Paper key={label} variant="outlined" sx={{ p: 2.5, display: 'flex', alignItems: 'center', gap: 2 }}>
               <IconTile icon={icon} />
