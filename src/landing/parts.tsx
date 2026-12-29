@@ -22,7 +22,7 @@ export function Logo() {
       <Box sx={{ width: 36, height: 36, borderRadius: 0.75, display: 'grid', placeItems: 'center', bgcolor: 'primary.main', color: 'primary.contrastText' }}>
         <RouteIcon fontSize="small" />
       </Box>
-      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.375rem', letterSpacing: '-0.02em', lineHeight: 1, pt: 0.5 }}>SafeHaul</Typography>
+      <Typography component="span" sx={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: '1.375rem', letterSpacing: '-0.02em', lineHeight: 1, pt: 0.5 }}>HaulCast</Typography>
     </Stack>
   )
 }

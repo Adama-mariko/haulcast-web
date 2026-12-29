@@ -56,4 +56,4 @@ export const SOURCES = [
   { name: 'GeoNames', url: 'https://www.geonames.org/' },
 ]
 
-export const SOURCE_CODE = 'https://github.com/Adama-mariko/safehaul-web'
+export const SOURCE_CODE = 'https://github.com/Adama-mariko/haulcast-web'

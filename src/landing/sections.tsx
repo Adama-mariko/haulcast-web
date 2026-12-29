@@ -59,7 +59,7 @@ export function Features() {
           <source media="(max-width: 599px)" srcSet="/landing/app-phone.webp" width={780} height={1688} />
           <Box
             component="img" src="/landing/app-desktop.webp" width={2880} height={1800} loading="lazy"
-            alt="SafeHaul showing three compared routes, the recommended one, the weather map and the forecast slider."
+            alt="HaulCast showing three compared routes, the recommended one, the weather map and the forecast slider."
             sx={{ width: { xs: 'min(100%, 320px)', sm: 1 }, maxWidth: 1040, height: 'auto', borderRadius: 1.5, boxShadow: glow }}
           />
         </Box>
@@ -81,7 +81,7 @@ export function Features() {
 
 export function HowItWorks() {
   return (
-    <Section dark id="how-it-works" title="From trip to decision in three steps" intro="Fill in one short form. SafeHaul does the rest.">
+    <Section dark id="how-it-works" title="From trip to decision in three steps" intro="Fill in one short form. HaulCast does the rest.">
       <Box component="ol" sx={{ m: 0, p: 0, listStyle: 'none', display: 'grid', gridTemplateColumns: { md: 'repeat(3, 1fr)' }, gap: 2.5 }}>
         {STEPS.map(({ icon, title, text }, i) => (
           <Box component="li" key={title}>
@@ -141,7 +141,7 @@ export function RiskLimits() {
         </Card>
       </Box>
       <Typography variant="body2" color="textSecondary" sx={{ mt: 3, textAlign: 'center' }}>
-        SafeHaul does not check low bridges, truck weight limits or rest stops, and drive times are for cars. Check your route before you leave.
+        HaulCast does not check low bridges, truck weight limits or rest stops, and drive times are for cars. Check your route before you leave.
       </Typography>
     </Section>
   )

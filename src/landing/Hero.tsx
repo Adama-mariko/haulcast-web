@@ -61,7 +61,7 @@ export function Hero() {
               Know the weather before your truck gets there
             </Typography>
             <Typography color="textSecondary" sx={{ mt: 2.5, fontSize: { xs: '1.0625rem', lg: '1.1875rem' }, lineHeight: 1.6 }}>
-              SafeHaul compares three routes across the US, reads the forecast along each one and recommends the safest.
+              HaulCast compares three routes across the US, reads the forecast along each one and recommends the safest.
             </Typography>
             <Stack component="ul" spacing={1.5} sx={{ m: 0, mt: 3, p: 0, listStyle: 'none' }}>
               {PROMISES.map((promise) => (
