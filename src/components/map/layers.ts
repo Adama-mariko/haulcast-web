@@ -4,13 +4,11 @@ import { formatRain, formatSnow, formatTime, formatWind } from '../../lib/format
 import { splitLine } from '../../lib/geo'
 import { RISK, RISK_LEVELS, riskWithCause } from '../../lib/risk'
 import type { Checkpoint, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
-import { drawTruckIcon, TRUCK_ICON } from './truckIcon'
 
 export const HEATMAP = 'weather-heatmap'
 export const ROUTES = 'routes'
 export const ROUTES_HIT = 'routes-hit'
 export const CHECKPOINTS = 'checkpoints'
-export const TRUCK = 'truck'
 
 const ROUTES_SELECTED = 'routes-selected'
 const ROUTES_CASING = 'routes-casing'
@@ -21,7 +19,31 @@ const RESERVED = 'reserved-labels'
 /** Denser checkpoints get smaller dots, so they never merge into a band. */
 const DOT_SCALE = { 10: 0.6, 25: 1, 50: 1.2 }
 
-export const collection = (features: Feature[] = []): FeatureCollection => ({ type: 'FeatureCollection', features })
+const collection = (features: Feature[] = []): FeatureCollection => ({ type: 'FeatureCollection', features })
+
+const riskText = [
+  'match', ['get', 'level'], ...RISK_LEVELS.flatMap((level) => [level, RISK[level].text]), '#ffffff',
+] as unknown as ExpressionSpecification
+
+/** Sides of a checkpoint that face away from the road, by the direction of the road. */
+const CLEAR_SIDES = {
+  steep: ['left', [0.9, 0], 'right', [-0.9, 0]],
+  flat: ['bottom', [0, -0.9], 'top', [0, 0.9]],
+  falling: ['bottom-left', [0.5, -0.5], 'top-right', [-0.5, 0.5]],
+  rising: ['top-left', [0.5, 0.5], 'bottom-right', [-0.5, -0.5]],
+}
+type RoadDirection = keyof typeof CLEAR_SIDES
+const DIRECTIONS = Object.keys(CLEAR_SIDES) as RoadDirection[]
+
+/** Labels stay on a clear side, so none can be read as the next checkpoint's. Dangerous ones may use any side, to always show. */
+const LABEL_SIDES = [
+  'match', ['concat', ['get', 'road'], ['case', ['>=', ['get', 'level'], 3], '!', '']],
+  ...DIRECTIONS.flatMap((road) => [
+    road, ['literal', CLEAR_SIDES[road]],
+    `${road}!`, ['literal', [...CLEAR_SIDES[road], ...DIRECTIONS.filter((other) => other !== road).flatMap((other) => CLEAR_SIDES[other])]],
+  ]),
+  ['literal', CLEAR_SIDES.flat],
+] as unknown as ExpressionSpecification
 
 const riskColor = [
   'match', ['get', 'level'], ...RISK_LEVELS.flatMap((level) => [level, RISK[level].color]), '#888888',
@@ -59,7 +81,7 @@ function brightenBaseMap(map: Map) {
 
 export function addTripLayers(map: Map) {
   brightenBaseMap(map)
-  for (const id of [ROUTES, CHECKPOINTS, TRUCK, RESERVED]) map.addSource(id, { type: 'geojson', data: collection() })
+  for (const id of [ROUTES, CHECKPOINTS, RESERVED]) map.addSource(id, { type: 'geojson', data: collection() })
 
   const round = { 'line-cap': 'round', 'line-join': 'round' } as const
   map.addLayer({
@@ -81,12 +103,12 @@ export function addTripLayers(map: Map) {
     id: ETAS, type: 'symbol', source: CHECKPOINTS,
     layout: {
       'text-field': ['get', 'eta'], 'text-font': ['Noto Sans Regular'], 'text-size': 13,
-      'text-anchor': ['get', 'anchor'], 'text-offset': ['get', 'offset'],
+      'text-variable-anchor-offset': LABEL_SIDES, 'text-max-width': 24,
       // Worst weather is labeled first; more times appear while zooming in.
       'symbol-sort-key': ['-', 0, ['get', 'level']],
       'text-padding': ETA_PADDING,
     },
-    paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b1118', 'text-halo-width': 2.5 },
+    paint: { 'text-color': riskText, 'text-halo-color': '#0b1118', 'text-halo-width': 2.5 },
   })
   // Transparent copies of the HTML labels. MapLibre then keeps its own text from running under them.
   map.addLayer({
@@ -98,28 +120,15 @@ export function addTripLayers(map: Map) {
     },
     paint: { 'text-opacity': 0 },
   })
-  const { image, pixelRatio } = drawTruckIcon()
-  map.addImage(TRUCK_ICON, image, { pixelRatio })
-  map.addLayer({
-    id: TRUCK, type: 'symbol', source: TRUCK,
-    layout: {
-      'icon-image': TRUCK_ICON, 'icon-rotate': ['get', 'heading'], 'icon-rotation-alignment': 'map',
-      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.65, 6, 0.75, 10, 1.1],
-      // The cab marks the position, so the trailer never covers the road ahead.
-      'icon-offset': [0, 10],
-      'icon-allow-overlap': true, 'icon-ignore-placement': true,
-    },
-  })
 }
 
-/** Puts the time beside the road, whatever direction the road runs. */
-function labelPlacement(before: Checkpoint, after: Checkpoint) {
+function roadDirection(before: Checkpoint, after: Checkpoint): RoadDirection {
   const dx = (after.lon - before.lon) * Math.cos((after.lat * Math.PI) / 180)
   const dy = after.lat - before.lat
   const steepness = Math.abs(dy) / (Math.abs(dx) || 1e-9)
-  if (steepness > 2.4) return { anchor: 'left', offset: [0.9, 0] }
-  if (steepness < 0.4) return { anchor: 'bottom', offset: [0, -0.8] }
-  return dx * dy < 0 ? { anchor: 'bottom-left', offset: [0.5, -0.4] } : { anchor: 'top-left', offset: [0.5, 0.4] }
+  if (steepness > 2.4) return 'steep'
+  if (steepness < 0.4) return 'flat'
+  return dx * dy < 0 ? 'falling' : 'rising'
 }
 
 /** The road cut halfway between checkpoints wherever the risk level changes. */
@@ -149,7 +158,7 @@ export function setTripData(map: Map, plan: TripPlan) {
         properties: {
           routeId: route.id, index, level: c.level,
           eta, risk: withEta(riskWithCause(c, plan.request.loadLb)), wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
-          ...labelPlacement(all[Math.max(0, index - 1)], all[Math.min(last, index + 1)]),
+          road: roadDirection(all[Math.max(0, index - 1)], all[Math.min(last, index + 1)]),
         },
         geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
       }
@@ -161,14 +170,10 @@ export function labelCheckpoints(map: Map, layer: HeatmapLayer) {
   const hasValues = layer !== 'off'
   map.setLayoutProperty(ETAS, 'text-field', ['get', hasValues ? layer : 'eta'])
   map.setLayoutProperty(ETAS, 'text-padding', hasValues ? 3 : ETA_PADDING)
-  // Values try every side of their checkpoint, so the worst ones find room next to the route names.
-  map.setLayoutProperty(ETAS, 'text-max-width', hasValues ? 24 : 10)
-  map.setLayoutProperty(ETAS, 'text-variable-anchor', hasValues ? ['bottom', 'top', 'bottom-right', 'top-right', 'bottom-left', 'top-left'] : undefined)
-  map.setLayoutProperty(ETAS, 'text-radial-offset', hasValues ? 0.9 : undefined)
 }
 
 export function clearTripData(map: Map) {
-  for (const id of [ROUTES, CHECKPOINTS, TRUCK, RESERVED]) map.getSource<GeoJSONSource>(id)?.setData(collection())
+  for (const id of [ROUTES, CHECKPOINTS, RESERVED]) map.getSource<GeoJSONSource>(id)?.setData(collection())
 }
 
 export interface ReservedLabel {

@@ -3,7 +3,7 @@ import Box from '@mui/material/Box'
 import Chip from '@mui/material/Chip'
 import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
-import { Map, NavigationControl, setWorkerUrl, type CanvasSource, type GeoJSONSource } from 'maplibre-gl'
+import { Map, NavigationControl, setWorkerUrl, type CanvasSource } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForecastClock } from '../../lib/forecastClock'
@@ -13,8 +13,9 @@ import { createHeatmapRaster } from '../../lib/heatmapRaster'
 import { truckAt } from '../../lib/truck'
 import type { CorridorForecast, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
 import { RiskChip } from '../RiskChip'
-import { addTripLayers, CHECKPOINTS, CITY_SPOT, clearTripData, collection, HEATMAP, hideTownNames, highlightRoute, labelCheckpoints, reserveLabels, ROUTES_HIT, setTripData, TRUCK } from './layers'
+import { addTripLayers, CHECKPOINTS, CITY_SPOT, clearTripData, HEATMAP, hideTownNames, highlightRoute, labelCheckpoints, reserveLabels, ROUTES_HIT, setTripData } from './layers'
 import { MapMarker } from './MapMarker'
+import { addTruck } from './truckMarker'
 
 setWorkerUrl(workerUrl)
 
@@ -208,14 +209,17 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
   useEffect(() => {
     if (!map || !plan || !route) return
     const locate = createLineLocator(route.geometry)
+    const truck = addTruck(map)
     const move = () => {
       const { fraction } = truckAt(route, plan.departure, clock.getHour())
-      map.getSource<GeoJSONSource>(TRUCK)?.setData(collection([
-        { type: 'Feature', properties: { heading: headingAt(locate, fraction) }, geometry: { type: 'Point', coordinates: locate(fraction) } },
-      ]))
+      truck.moveTo(locate(fraction), headingAt(locate, fraction))
     }
     move()
-    return clock.subscribe(move)
+    const unsubscribe = clock.subscribe(move)
+    return () => {
+      unsubscribe()
+      truck.remove()
+    }
   }, [map, plan, route, clock])
 
   const spots = useMemo(() => (plan ? labelSpots(plan.routes.map((r) => r.geometry)) : []), [plan])
