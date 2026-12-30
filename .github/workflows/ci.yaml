@@ -25,7 +25,6 @@ jobs:
   deploy:
     needs: checks
     if: github.event_name == 'push'
-    # One deploy at a time. A newer push waits, then publishes the latest code.
     concurrency: deploy
     uses: Adama-mariko/haulcast-infra/.github/workflows/deploy.yaml@main
     secrets:

@@ -9,7 +9,6 @@ export type ApiErrorCode =
 
 export class ApiError extends Error {
   readonly code: ApiErrorCode
-  /** Set when the departure is beyond the forecast: the last one accepted, at the origin. */
   readonly latestDepartureLocal?: string
 
   constructor(code: ApiErrorCode, message: string, latestDepartureLocal?: string) {

@@ -7,13 +7,11 @@ interface Props {
   map: Map
   at: LonLat
   anchor?: PositionAnchor
-  /** Pixels right and down from the map position. */
   offset?: [number, number]
   zIndex?: number
   children: ReactNode
 }
 
-/** Renders Material UI content at a map position. */
 export function MapMarker({ map, at: [lon, lat], anchor = 'center', offset: [dx, dy] = [0, 0], zIndex = 1, children }: Props) {
   const [element] = useState(() => document.createElement('div'))
 

@@ -2,13 +2,6 @@ import type { CorridorForecast, HeatmapLayer, LonLat } from '../types'
 import { createLineLocator } from './geo'
 import { RISK, RISK_LEVELS, THRESHOLDS } from './risk'
 
-/**
- * Paints forecast values (not point density) onto a canvas laid over the map.
- * Neighbours and weights are computed once per trip, so moving the slider only
- * costs a few multiplications per pixel. MapLibre's own heatmap layer shows how
- * many points are close together, so it would paint a wrong risk level.
- */
-
 const LONGEST_SIDE_PX = 260
 const ROAD_SAMPLES = 160
 const NEIGHBOURS = 16
@@ -19,7 +12,6 @@ type VisibleLayer = Exclude<HeatmapLayer, 'off'>
 export const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))
 const inverseMercatorY = (y: number) => ((Math.atan(Math.exp(y)) - Math.PI / 4) * 360) / Math.PI
 
-/** Position on the risk scale: 0–1 is Low, 1–2 Moderate, ... 4–5 No Travel. */
 export function severityScore(layer: VisibleLayer, value: number): number {
   if (layer === 'risk') return value - 0.5
   const bounds = THRESHOLDS[layer]
@@ -31,7 +23,6 @@ export function severityScore(layer: VisibleLayer, value: number): number {
   return Math.min(5, 4 + (value - lower) / lower)
 }
 
-/** RGBA lookup: each level's colour at its middle, blended into the next one. */
 const PALETTE = (() => {
   const size = 5 * PALETTE_STEPS_PER_LEVEL + 1
   const palette = new Uint8ClampedArray(size * 4)
@@ -48,7 +39,6 @@ const PALETTE = (() => {
     for (let c = 0; c < 3; c++) {
       palette[i * 4 + c] = colors[from][c] + (colors[from + 1][c] - colors[from][c]) * t
     }
-    // Calm weather fades out so it does not hide the map.
     const alpha = score < 0.5 ? 0.05 + (alphas[0] - 0.05) * score * 2 : alphas[from] + (alphas[from + 1] - alphas[from]) * t
     palette[i * 4 + 3] = alpha * 255
   }
@@ -57,12 +47,10 @@ const PALETTE = (() => {
 
 export interface HeatmapRaster {
   canvas: HTMLCanvasElement
-  /** Top-left, top-right, bottom-right, bottom-left. */
   corners: [LonLat, LonLat, LonLat, LonLat]
   draw: (layer: VisibleLayer, hour: number) => void
 }
 
-/** Inverse of a small square matrix (Gauss-Jordan with row swaps). */
 export function invert(matrix: number[][]): Float64Array[] {
   const n = matrix.length
   const rows = matrix.map((row, i) => Float64Array.from({ length: 2 * n }, (_, j) => (j < n ? row[j] : Number(j - n === i))))
@@ -81,16 +69,13 @@ export function invert(matrix: number[][]): Float64Array[] {
   return rows.map((row) => row.slice(n))
 }
 
-/** `roads` are the route lines: the colour fades with the distance to them. */
 export function createHeatmapRaster(forecast: CorridorForecast, roads: LonLat[][]): HeatmapRaster {
   const { nodes, spacingMiles } = forecast
   const lats = nodes.map((n) => n.lat)
   const midLat = (Math.min(...lats) + Math.max(...lats)) / 2
-  // Work in Mercator "degrees" so pixels line up with the map projection.
   const degreesPerMile = 1 / (69.17 * Math.cos((midLat * Math.PI) / 180))
   const spacing = spacingMiles * degreesPerMile
   const reach = spacing * 1.25
-  // Wide enough to hide the grid. Local peaks are restored by `sharpen` below.
   const sigma = spacing * 0.55
   const xs = nodes.map((n) => n.lon)
   const ys = nodes.map((n) => (mercatorY(n.lat) * 180) / Math.PI)
@@ -140,13 +125,11 @@ export function createHeatmapRaster(forecast: CorridorForecast, roads: LonLat[][
     }
     let toRoad = Infinity
     for (const [roadX, roadY] of roadPoints) toRoad = Math.min(toRoad, (roadX - x) ** 2 + (roadY - y) ** 2)
-    // A band that follows the roads, with a soft edge.
     const inside = Math.min(1, Math.max(0, (reach - Math.sqrt(toRoad)) / (reach * 0.6)))
     fade[p] = inside * inside * (3 - 2 * inside)
     if (total > 0) for (let k = 0; k < NEIGHBOURS; k++) weights[p * NEIGHBOURS + k] /= total
   }
 
-  // Smoothing alone would dilute a single No Travel node. These weights make the surface pass through every node.
   const kernel = nodes.map((_, i) => {
     const row = nodes.map((_, j) => Math.exp(-((xs[i] - xs[j]) ** 2 + (ys[i] - ys[j]) ** 2) / (2 * sigma ** 2)))
     const total = row.reduce((sum, w) => sum + w, 0)

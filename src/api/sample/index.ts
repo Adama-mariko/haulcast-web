@@ -1,8 +1,3 @@
-/**
- * Sample backend for building the interface before Django is ready.
- * Roads are real (OSRM, Dallas to Denver); the weather is invented.
- * Add ?scenario=no-travel, ?scenario=weather-down or ?scenario=stale-weather to the URL to see those states.
- */
 import dayjs from 'dayjs'
 import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
@@ -70,7 +65,6 @@ const wait = (ms: number, signal?: AbortSignal) =>
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
 
-/** Same wording as Django: the city itself once, then a distance to it. */
 function describePlace(at: LonLat, isTaken: (city: string) => boolean): string {
   let best = CITIES[0]
   let bestMiles = Infinity
@@ -86,7 +80,6 @@ function describePlace(at: LonLat, isTaken: (city: string) => boolean): string {
 }
 
 const timeZoneAt = ([lon, lat]: LonLat) =>
-  // Four counties of western Kansas keep Mountain Time.
   lon < -103.03 || (lat > 37 && lon < (lat > 38.7 ? -101.39 : -101.53)) ? 'America/Denver' : 'America/Chicago'
 
 function buildRoute(route: (typeof ROUTES)[number], departureMs: number, request: TripRequest): RouteOption {
@@ -103,7 +96,6 @@ function buildRoute(route: (typeof ROUTES)[number], departureMs: number, request
     const at = route.locate(fraction)
     const weather = weatherAt(at, (fraction * durationSeconds) / 3600, extraWind())
     const { level, reason } = assess(weather.windMph, weather.rainInHr, weather.snowInHr, request.loadLb)
-    // Each checkpoint stands for the road up to halfway to its neighbours.
     const start = i === 0 ? 0 : (miles[i - 1] + mile) / 2
     const end = i === miles.length - 1 ? distanceMiles : (mile + miles[i + 1]) / 2
     milesByLevel[level] += end - start
@@ -128,7 +120,6 @@ const rank = (route: RouteOption) => [
   Number(route.averageRisk.toFixed(2)), route.durationSeconds,
 ]
 
-/** Says what rules out or beats each alternative, in ranking order. */
 function explain(best: RouteOption, others: RouteOption[]): string {
   const mine = rank(best)
   const [, severe, high] = mine

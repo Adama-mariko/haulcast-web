@@ -62,7 +62,6 @@ export default function App() {
     }
   }
 
-  // A new plan starts on its recommended route; a new interval keeps the driver's choice.
   const [shownPlan, setShownPlan] = useState(plan)
   if (plan !== shownPlan) {
     setShownPlan(plan)
@@ -70,7 +69,6 @@ export default function App() {
   }
 
   function changeDeparture() {
-    // The form must be visible before its field can take the focus.
     flushSync(() => setView('plan'))
     departureField.current?.focusField(0)
   }
@@ -118,7 +116,6 @@ export default function App() {
           overflowY: 'auto', borderRadius: { xs: 0, md: 1 },
         }}
       >
-        {/* The form stays mounted so its values survive a round trip to the results. */}
         <Box hidden={view !== 'plan'}>
           <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', pl: 2.5, pr: 1.25, py: 0.5 }}>
             <RouteIcon color="primary" />

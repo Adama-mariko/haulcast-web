@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 
-/** Turns true once, when the element scrolls into view. */
 export function useSeen() {
   const [seen, setSeen] = useState(false)
   const ref = useCallback((element: HTMLElement | null) => {

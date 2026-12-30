@@ -14,7 +14,6 @@ interface Props {
   error?: string
 }
 
-/** US city search. The driver must pick a suggestion, so coordinates are always known. */
 export function PlaceField({ label, value, onChange, error }: Props) {
   const [query, setQuery] = useState('')
   const [options, setOptions] = useState<Place[]>([])

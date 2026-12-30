@@ -3,7 +3,6 @@ import type { LonLat } from '../../types'
 
 interface Storm {
   center: LonLat
-  /** Degrees of longitude and latitude per hour. */
   drift: LonLat
   radiusMiles: number
   peakHour: number
@@ -35,7 +34,6 @@ const SNOW: Storm[] = [
 const total = (storms: Storm[], at: LonLat, hour: number) =>
   storms.reduce((sum, storm) => sum + strength(storm, at, hour), 0)
 
-/** Invented weather that moves smoothly in space and time. */
 export function weatherAt(at: LonLat, hour: number, extraWindMph = 0) {
   return {
     windMph: 14 + 2 * Math.sin(at[0] * 2 + hour / 5) + total(WIND, at, hour) + extraWindMph,

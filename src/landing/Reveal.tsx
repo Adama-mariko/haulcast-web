@@ -4,12 +4,10 @@ import { useSeen } from '../hooks/useSeen'
 import { MOTION_OK } from './style'
 
 interface Props {
-  /** Milliseconds, to bring neighbors in one after the other. */
   delay?: number
   children: ReactNode
 }
 
-/** Brings its content up into place the first time it is seen. */
 export function Reveal({ delay = 0, children }: Props) {
   const [ref, seen] = useSeen()
   return (
