@@ -18,7 +18,7 @@ import type { ApiError } from '../api'
 import { formatAverageRisk, formatDayTime, formatDuration, formatMiles, formatPounds, formatTime } from '../lib/format'
 import { RISK } from '../lib/risk'
 import { MONO } from '../theme'
-import type { IntervalMiles, RouteOption, TripPlan } from '../types'
+import type { IntervalMiles, RiskLevel, RouteOption, TripPlan } from '../types'
 import { BeyondWindow } from './BeyondWindow'
 import { ErrorAlert } from './ErrorAlert'
 import { IntervalToggle } from './IntervalToggle'
@@ -51,7 +51,7 @@ export function CheckpointsView({ plan, route, loading, error, onBack, onInterva
   const { checkpoints, milesByLevel } = route
   const first = checkpoints[0]
   const last = checkpoints[checkpoints.length - 1]
-  const tint = (level: 3 | 4 | 5) => (milesByLevel[level] > 0 ? RISK[level].text : undefined)
+  const tint = (level: RiskLevel) => (milesByLevel[level] > 0 ? RISK[level].text : undefined)
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, md: 3 } }}>
@@ -78,12 +78,14 @@ export function CheckpointsView({ plan, route, loading, error, onBack, onInterva
       {error && <Box sx={{ mb: 2 }}><ErrorAlert error={error} /></Box>}
 
       <Paper variant="outlined" sx={{ p: 2.5 }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }, gap: 2.5 }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(4, 1fr)', lg: 'repeat(7, auto)' }, gap: 2.5 }}>
           <Summary label="Arrival" value={formatTime(last.eta, last.timeZone)}
             note={`${formatDuration(route.durationSeconds)}, ${formatMiles(route.distanceMiles)}`} />
-          <Summary label="No Travel" value={formatMiles(milesByLevel[5])} note="Must be 0 to recommend" color={tint(5)} />
-          <Summary label="Severe" value={formatMiles(milesByLevel[4])} note="First ranking rule" color={tint(4)} />
+          <Summary label="Low" value={formatMiles(milesByLevel[1])} note="Below every limit" color={tint(1)} />
+          <Summary label="Moderate" value={formatMiles(milesByLevel[2])} note="Counts in average risk" color={tint(2)} />
           <Summary label="High" value={formatMiles(milesByLevel[3])} note="Second ranking rule" color={tint(3)} />
+          <Summary label="Severe" value={formatMiles(milesByLevel[4])} note="First ranking rule" color={tint(4)} />
+          <Summary label="No Travel" value={formatMiles(milesByLevel[5])} note="Must be 0 to recommend" color={tint(5)} />
           <Summary label="Average risk" value={`${route.averageRisk.toFixed(2)} / 5`} note="1 is Low, 5 is No Travel" />
         </Box>
 

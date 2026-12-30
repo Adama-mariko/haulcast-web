@@ -2,7 +2,7 @@ import type { Feature, FeatureCollection } from 'geojson'
 import type { ExpressionSpecification, GeoJSONSource, Map } from 'maplibre-gl'
 import { formatRain, formatSnow, formatTime, formatWind } from '../../lib/format'
 import { splitLine } from '../../lib/geo'
-import { RISK, RISK_LEVELS } from '../../lib/risk'
+import { RISK, RISK_LEVELS, riskWithCause } from '../../lib/risk'
 import type { Checkpoint, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
 import { drawTruckIcon, TRUCK_ICON } from './truckIcon'
 
@@ -148,7 +148,7 @@ export function setTripData(map: Map, plan: TripPlan) {
         type: 'Feature',
         properties: {
           routeId: route.id, index, level: c.level,
-          eta, risk: withEta(RISK[c.level].label), wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
+          eta, risk: withEta(riskWithCause(c, plan.request.loadLb)), wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
           ...labelPlacement(all[Math.max(0, index - 1)], all[Math.min(last, index + 1)]),
         },
         geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
@@ -162,6 +162,7 @@ export function labelCheckpoints(map: Map, layer: HeatmapLayer) {
   map.setLayoutProperty(ETAS, 'text-field', ['get', hasValues ? layer : 'eta'])
   map.setLayoutProperty(ETAS, 'text-padding', hasValues ? 3 : ETA_PADDING)
   // Values try every side of their checkpoint, so the worst ones find room next to the route names.
+  map.setLayoutProperty(ETAS, 'text-max-width', hasValues ? 24 : 10)
   map.setLayoutProperty(ETAS, 'text-variable-anchor', hasValues ? ['bottom', 'top', 'bottom-right', 'top-right', 'bottom-left', 'top-left'] : undefined)
   map.setLayoutProperty(ETAS, 'text-radial-offset', hasValues ? 0.9 : undefined)
 }

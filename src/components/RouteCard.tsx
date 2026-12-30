@@ -4,17 +4,15 @@ import CardActionArea from '@mui/material/CardActionArea'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { formatDuration, formatMiles, formatTime } from '../lib/format'
-import { RISK } from '../lib/risk'
+import { RISK, RISK_LEVELS } from '../lib/risk'
 import { MONO } from '../theme'
-import type { RiskLevel, RouteOption } from '../types'
-
-const COUNTED: RiskLevel[] = [5, 4, 3]
+import type { RouteOption } from '../types'
 
 function Stat({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <Box>
       <Typography variant="caption" color="textSecondary" noWrap sx={{ display: 'block' }}>{label}</Typography>
-      <Typography variant="body2" sx={{ fontFamily: MONO, fontWeight: 600, color }}>{value}</Typography>
+      <Typography variant="body2" sx={{ fontFamily: MONO, fontSize: '0.8125rem', fontWeight: 600, whiteSpace: 'nowrap', color }}>{value}</Typography>
     </Box>
   )
 }
@@ -63,12 +61,13 @@ export function RouteCard({ route, selected, recommended, onSelect }: Props) {
           </Box>
         </Stack>
         <Box sx={{ my: 1.25 }}><RiskStrip route={route} /></Box>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 1 }}>
-          {COUNTED.map((level) => (
+        {/* One line on desktop, where all three cards must fit without scrolling. */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', md: '1.3fr 1.15fr 0.95fr 0.95fr 1.15fr 0.95fr' }, gap: { xs: 1, md: 0.5 } }}>
+          {RISK_LEVELS.map((level) => (
             <Stat key={level} label={RISK[level].label} value={formatMiles(route.milesByLevel[level])}
               color={route.milesByLevel[level] > 0 ? RISK[level].text : undefined} />
           ))}
-          <Stat label="Avg risk" value={`${route.averageRisk.toFixed(2)} / 5`} />
+          <Stat label="Avg risk" value={route.averageRisk.toFixed(2)} />
         </Box>
       </CardActionArea>
     </Card>
