@@ -148,7 +148,7 @@ export function setTripData(map: Map, plan: TripPlan) {
         type: 'Feature',
         properties: {
           routeId: route.id, index, level: c.level,
-          eta, wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
+          eta, risk: withEta(RISK[c.level].label), wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
           ...labelPlacement(all[Math.max(0, index - 1)], all[Math.min(last, index + 1)]),
         },
         geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
@@ -156,9 +156,9 @@ export function setTripData(map: Map, plan: TripPlan) {
     }))))
 }
 
-/** Writes the wind, rain or snow at the truck's arrival under each time, to match the heatmap shown. */
+/** Writes the risk, wind, rain or snow at the truck's arrival under each time, to match the heatmap shown. */
 export function labelCheckpoints(map: Map, layer: HeatmapLayer) {
-  const hasValues = layer !== 'risk' && layer !== 'off'
+  const hasValues = layer !== 'off'
   map.setLayoutProperty(ETAS, 'text-field', ['get', hasValues ? layer : 'eta'])
   map.setLayoutProperty(ETAS, 'text-padding', hasValues ? 3 : ETA_PADDING)
   // Values try every side of their checkpoint, so the worst ones find room next to the route names.
