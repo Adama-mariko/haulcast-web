@@ -22,6 +22,7 @@ import { RoutesPanel } from './components/RoutesPanel'
 import { readDemoWeather } from './lib/demo'
 import { useTrip } from './hooks/useTrip'
 import { HOME_PATH } from './lib/page'
+import { isSameTrip } from './lib/trip'
 import { createForecastClock } from './lib/forecastClock'
 import type { HeatmapLayer, TripRequest } from './types'
 
@@ -65,10 +66,7 @@ export default function App() {
   const [shownPlan, setShownPlan] = useState(plan)
   if (plan !== shownPlan) {
     setShownPlan(plan)
-    const sameTrip = plan && shownPlan && plan.request.origin === shownPlan.request.origin
-      && plan.request.destination === shownPlan.request.destination && plan.departure === shownPlan.departure
-      && plan.request.loadLb === shownPlan.request.loadLb
-    if (plan && !sameTrip) setSelectedId(plan.recommendedRouteId ?? plan.routes[0].id)
+    if (plan && !(shownPlan && isSameTrip(plan.request, shownPlan.request))) setSelectedId(plan.recommendedRouteId ?? plan.routes[0].id)
   }
 
   function changeDeparture() {

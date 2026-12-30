@@ -8,7 +8,8 @@ import { createLineLocator, headingAt, labelSpots, milesBetween, splitLine } fro
 import { createForecastClock } from './forecastClock'
 import { invert, severityScore } from './heatmapRaster'
 import { truckAt } from './truck'
-import type { Checkpoint, RouteOption } from '../types'
+import { isSameTrip } from './trip'
+import type { Checkpoint, RouteOption, TripRequest } from '../types'
 
 describe('time formatting', () => {
   it('shows the local time and zone of the place', () => {
@@ -153,4 +154,15 @@ it('writes the risk bands of the brief', () => {
 
 it('checkpoint weather is written with the units of the brief', () => {
   expect(formatWeather({ windMph: 38, rainInHr: 0.5, snowInHr: 0 } as Checkpoint)).toBe('Wind 38 mph, rain 0.50 in/hr, snow 0.0 in/hr')
+})
+
+it('a new interval is the same trip, even when the response brings new objects', () => {
+  const place = (lat: number) => ({ label: 'A', lat, lon: -100 })
+  const request = (change = {}): TripRequest => ({
+    origin: place(34), destination: place(37), departureLocal: '2026-12-30T12:00', loadLb: 36_000, intervalMiles: 25, demoWeather: null, ...change,
+  })
+  expect(isSameTrip(request(), request({ intervalMiles: 10 }))).toBe(true)
+  for (const change of [{ destination: place(38) }, { departureLocal: '2026-12-30T13:00' }, { loadLb: 45_000 }]) {
+    expect(isSameTrip(request(), request(change))).toBe(false)
+  }
 })
