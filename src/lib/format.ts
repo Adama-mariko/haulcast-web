@@ -43,7 +43,7 @@ export const formatMiles = (miles: number) => `${Math.round(miles).toLocaleStrin
 /** The average risk written out, so anyone can check it by hand. */
 export function formatAverageRisk({ milesByLevel, distanceMiles, averageRisk }: RouteOption): string {
   const terms = RISK_LEVELS.filter((level) => milesByLevel[level] > 0).map((level) => `${formatMiles(milesByLevel[level])} × ${level}`)
-  return `(${terms.join(' + ')}) ÷ ${formatMiles(distanceMiles)} = ${averageRisk.toFixed(1)}`
+  return `(${terms.join(' + ')}) ÷ ${formatMiles(distanceMiles)} = ${averageRisk.toFixed(2)}`
 }
 
 export const formatPounds = (pounds: number) => `${pounds.toLocaleString(LOCALE)} lb`

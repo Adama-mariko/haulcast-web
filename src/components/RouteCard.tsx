@@ -68,7 +68,7 @@ export function RouteCard({ route, selected, recommended, onSelect }: Props) {
             <Stat key={level} label={RISK[level].label} value={formatMiles(route.milesByLevel[level])}
               color={route.milesByLevel[level] > 0 ? RISK[level].text : undefined} />
           ))}
-          <Stat label="Avg risk" value={`${route.averageRisk.toFixed(1)} / 5`} />
+          <Stat label="Avg risk" value={`${route.averageRisk.toFixed(2)} / 5`} />
         </Box>
       </CardActionArea>
     </Card>

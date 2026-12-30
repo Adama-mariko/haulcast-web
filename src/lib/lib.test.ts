@@ -128,7 +128,7 @@ describe('demo weather', () => {
 
 it('writes the average risk so it can be checked by hand', () => {
   const route = { milesByLevel: { 1: 370.2, 2: 100, 3: 75, 4: 0, 5: 250 }, distanceMiles: 795.2, averageRisk: 2.572 } as RouteOption
-  expect(formatAverageRisk(route)).toBe('(370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.6')
+  expect(formatAverageRisk(route)).toBe('(370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.57')
 })
 
 it('never plays before the departure when the first frame is older than the click', () => {

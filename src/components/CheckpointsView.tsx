@@ -84,7 +84,7 @@ export function CheckpointsView({ plan, route, loading, error, onBack, onInterva
           <Summary label="No Travel" value={formatMiles(milesByLevel[5])} note="Must be 0 to recommend" color={tint(5)} />
           <Summary label="Severe" value={formatMiles(milesByLevel[4])} note="First ranking rule" color={tint(4)} />
           <Summary label="High" value={formatMiles(milesByLevel[3])} note="Second ranking rule" color={tint(3)} />
-          <Summary label="Average risk" value={`${route.averageRisk.toFixed(1)} / 5`} note="1 is Low, 5 is No Travel" />
+          <Summary label="Average risk" value={`${route.averageRisk.toFixed(2)} / 5`} note="1 is Low, 5 is No Travel" />
         </Box>
 
         <Stack direction="row" sx={{ alignItems: 'flex-end', height: 72, gap: '2px', mt: 3 }}>
