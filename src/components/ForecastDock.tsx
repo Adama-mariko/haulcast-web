@@ -7,16 +7,18 @@ import Paper from '@mui/material/Paper'
 import Slider from '@mui/material/Slider'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { ApiError } from '../api'
 import { FORECAST_HOURS, HOUR_STEP, toStep, useForecastHour, useIsPlaying, type ForecastClock } from '../lib/forecastClock'
 import { formatDayTime, formatMiles, formatOffset, formatTick, formatWeather } from '../lib/format'
-import { truckAt } from '../lib/truck'
+import { arrivalHour, truckAt } from '../lib/truck'
 import { MONO } from '../theme'
 import type { RouteOption, TripPlan } from '../types'
 import { ErrorAlert } from './ErrorAlert'
 import { RiskChip } from './RiskChip'
 import { RiskLegend } from './RiskLegend'
+
+const TICKS = [0, 12, 24, 36, 48]
 
 interface Props {
   plan: TripPlan
@@ -28,16 +30,23 @@ interface Props {
 
 export function ForecastDock({ plan, route, clock, forecastError, onRetryForecast }: Props) {
   const hour = useForecastHour(clock)
-  const shownHour = toStep(hour)
+  const arrival = arrivalHour(route, plan.departure)
+  const shownHour = hour === arrival ? hour : toStep(hour)
   const playing = useIsPlaying(clock)
   const departureMs = Date.parse(plan.departure)
   const originZone = route.checkpoints[0].timeZone
   const label = formatDayTime(departureMs + shownHour * 3_600_000, originZone)
   const truck = truckAt(route, plan.departure, hour)
+  const { eta, timeZone } = route.checkpoints[route.checkpoints.length - 1]
   const marks = useMemo(
-    () => [0, 12, 24, 36, 48].map((value) => ({ value, label: formatTick(departureMs + value * 3_600_000, originZone) })),
-    [departureMs, originZone],
+    () => [
+      ...TICKS.map((value) => ({ value, label: formatTick(departureMs + value * 3_600_000, originZone) })),
+      { value: arrival, label: `Arrive ${formatDayTime(eta, timeZone)}` },
+    ],
+    [departureMs, originZone, arrival, eta, timeZone],
   )
+
+  useEffect(() => clock.stopAt(arrival), [clock, arrival])
 
   return (
     <Paper variant="outlined" sx={{ p: { xs: 1.25, md: 2 }, borderRadius: { xs: 0, md: 1 } }}>
@@ -71,10 +80,14 @@ export function ForecastDock({ plan, route, clock, forecastError, onRetryForecas
                 clock.setHour(value as number)
               }}
               sx={{
-                display: 'block', mb: 2,
-                // The thumb must track the pointer and playback exactly.
+                display: 'block', mt: 1.75, mb: 2,
                 '& .MuiSlider-thumb, & .MuiSlider-track': { transition: 'none' },
                 '& .MuiSlider-markLabel': { fontSize: '0.6875rem', color: 'text.secondary' },
+                [`& .MuiSlider-mark[data-index="${TICKS.length}"]`]: { width: 3, height: 14, borderRadius: 1, bgcolor: 'text.primary', opacity: 1 },
+                [`& .MuiSlider-markLabel[data-index="${TICKS.length}"]`]: {
+                  top: -8, color: 'text.primary', transform: `translateX(-${(arrival / FORECAST_HOURS) * 100}%)`,
+                  '@media (pointer: coarse)': { top: -2 },
+                },
               }}
             />
           </Box>
