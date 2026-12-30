@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography'
 import { useMemo } from 'react'
 import type { ApiError } from '../api'
 import { FORECAST_HOURS, HOUR_STEP, toStep, useForecastHour, useIsPlaying, type ForecastClock } from '../lib/forecastClock'
-import { formatDayTime, formatMiles, formatOffset, formatTick } from '../lib/format'
+import { formatDayTime, formatMiles, formatOffset, formatTick, formatWeather } from '../lib/format'
 import { truckAt } from '../lib/truck'
 import { MONO } from '../theme'
 import type { RouteOption, TripPlan } from '../types'
@@ -89,6 +89,7 @@ export function ForecastDock({ plan, route, clock, forecastError, onRetryForecas
           <Typography variant="caption" color="textSecondary" noWrap sx={{ display: 'block' }}>
             {truck.arrived ? `${formatMiles(route.distanceMiles)} on Route ${route.id}` : `${truck.checkpoint.near}. ${truck.checkpoint.reason}`}
           </Typography>
+          <Typography variant="caption" sx={{ display: 'block' }}>{formatWeather(truck.checkpoint)}</Typography>
           <Box sx={{ mt: 0.75 }}><RiskLegend /></Box>
         </Box>
       </Stack>

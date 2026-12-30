@@ -1,8 +1,9 @@
 import type { Feature, FeatureCollection } from 'geojson'
 import type { ExpressionSpecification, GeoJSONSource, Map } from 'maplibre-gl'
+import { formatRain, formatSnow, formatTime, formatWind } from '../../lib/format'
 import { splitLine } from '../../lib/geo'
 import { RISK, RISK_LEVELS } from '../../lib/risk'
-import type { Checkpoint, LonLat, RouteOption, TripPlan } from '../../types'
+import type { Checkpoint, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
 import { drawTruckIcon, TRUCK_ICON } from './truckIcon'
 
 export const HEATMAP = 'weather-heatmap'
@@ -14,6 +15,7 @@ export const TRUCK = 'truck'
 const ROUTES_SELECTED = 'routes-selected'
 const ROUTES_CASING = 'routes-casing'
 const ETAS = 'checkpoint-etas'
+const ETA_PADDING: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 5, 26, 7, 14, 9, 4]
 const RESERVED = 'reserved-labels'
 
 /** Denser checkpoints get smaller dots, so they never merge into a band. */
@@ -82,7 +84,7 @@ export function addTripLayers(map: Map) {
       'text-anchor': ['get', 'anchor'], 'text-offset': ['get', 'offset'],
       // Worst weather is labeled first; more times appear while zooming in.
       'symbol-sort-key': ['-', 0, ['get', 'level']],
-      'text-padding': ['interpolate', ['linear'], ['zoom'], 5, 26, 7, 14, 9, 4],
+      'text-padding': ETA_PADDING,
     },
     paint: { 'text-color': '#ffffff', 'text-halo-color': '#0b1118', 'text-halo-width': 2.5 },
   })
@@ -134,22 +136,34 @@ function riskSegments({ id, geometry, distanceMiles, checkpoints }: RouteOption)
   }))
 }
 
-export function setTripData(map: Map, plan: TripPlan, formatEta: (eta: string, timeZone: string) => string) {
+export function setTripData(map: Map, plan: TripPlan) {
   map.getSource<GeoJSONSource>(ROUTES)?.setData(collection(plan.routes.flatMap(riskSegments)))
   map.getSource<GeoJSONSource>(CHECKPOINTS)?.setData(collection(plan.routes.flatMap((route) =>
     route.checkpoints.map((c, index, all): Feature => {
       const last = all.length - 1
+      // Departure and arrival times are shown with the city names.
+      const eta = index === 0 || index === last ? '' : formatTime(c.eta, c.timeZone)
+      const withEta = (value: string) => eta && `${eta}\n${value}`
       return {
         type: 'Feature',
         properties: {
           routeId: route.id, index, level: c.level,
-          // Departure and arrival times are shown with the city names.
-          eta: index === 0 || index === last ? '' : formatEta(c.eta, c.timeZone),
+          eta, wind: withEta(formatWind(c.windMph)), rain: withEta(formatRain(c.rainInHr)), snow: withEta(formatSnow(c.snowInHr)),
           ...labelPlacement(all[Math.max(0, index - 1)], all[Math.min(last, index + 1)]),
         },
         geometry: { type: 'Point', coordinates: [c.lon, c.lat] },
       }
     }))))
+}
+
+/** Writes the wind, rain or snow at the truck's arrival under each time, to match the heatmap shown. */
+export function labelCheckpoints(map: Map, layer: HeatmapLayer) {
+  const hasValues = layer !== 'risk' && layer !== 'off'
+  map.setLayoutProperty(ETAS, 'text-field', ['get', hasValues ? layer : 'eta'])
+  map.setLayoutProperty(ETAS, 'text-padding', hasValues ? 3 : ETA_PADDING)
+  // Values try every side of their checkpoint, so the worst ones find room next to the route names.
+  map.setLayoutProperty(ETAS, 'text-variable-anchor', hasValues ? ['bottom', 'top', 'bottom-right', 'top-right', 'bottom-left', 'top-left'] : undefined)
+  map.setLayoutProperty(ETAS, 'text-radial-offset', hasValues ? 0.9 : undefined)
 }
 
 export function clearTripData(map: Map) {
