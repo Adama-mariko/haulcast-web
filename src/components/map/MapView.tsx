@@ -7,13 +7,13 @@ import { Map, NavigationControl, setWorkerUrl, type CanvasSource, type GeoJSONSo
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForecastClock } from '../../lib/forecastClock'
-import { formatDuration, formatTime } from '../../lib/format'
+import { formatDuration, formatTime, formatWeather } from '../../lib/format'
 import { boundsOf, createLineLocator, headingAt, labelSpots } from '../../lib/geo'
 import { createHeatmapRaster } from '../../lib/heatmapRaster'
 import { truckAt } from '../../lib/truck'
 import type { CorridorForecast, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
 import { RiskChip } from '../RiskChip'
-import { addTripLayers, CHECKPOINTS, CITY_SPOT, clearTripData, collection, HEATMAP, hideTownNames, highlightRoute, reserveLabels, ROUTES_HIT, setTripData, TRUCK } from './layers'
+import { addTripLayers, CHECKPOINTS, CITY_SPOT, clearTripData, collection, HEATMAP, hideTownNames, highlightRoute, labelCheckpoints, reserveLabels, ROUTES_HIT, setTripData, TRUCK } from './layers'
 import { MapMarker } from './MapMarker'
 
 setWorkerUrl(workerUrl)
@@ -135,9 +135,13 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
   useEffect(() => {
     if (!map) return
     hideTownNames(map, plan ? [plan.request.origin.label, plan.request.destination.label] : [])
-    if (plan) setTripData(map, plan, formatTime)
+    if (plan) setTripData(map, plan)
     else clearTripData(map)
   }, [map, plan])
+
+  useEffect(() => {
+    if (map) labelCheckpoints(map, layer)
+  }, [map, layer])
 
   // Refit after a search, not when the checkpoint interval changes.
   const intervalMiles = plan?.request.intervalMiles
@@ -296,7 +300,7 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
                 </Typography>
                 <RiskChip level={checkpoint.level} />
                 <Typography variant="caption" sx={{ display: 'block', mt: 0.75 }}>
-                  Wind {Math.round(checkpoint.windMph)} mph, rain {checkpoint.rainInHr.toFixed(2)} in/hr, snow {checkpoint.snowInHr.toFixed(1)} in/hr
+                  {formatWeather(checkpoint)}
                 </Typography>
               </Paper>
             </MapMarker>

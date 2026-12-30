@@ -1,4 +1,4 @@
-import type { RouteOption } from '../types'
+import type { Checkpoint, RouteOption } from '../types'
 import { RISK_LEVELS } from './risk'
 
 const LOCALE = 'en-US'
@@ -45,5 +45,12 @@ export function formatAverageRisk({ milesByLevel, distanceMiles, averageRisk }: 
   const terms = RISK_LEVELS.filter((level) => milesByLevel[level] > 0).map((level) => `${formatMiles(milesByLevel[level])} × ${level}`)
   return `(${terms.join(' + ')}) ÷ ${formatMiles(distanceMiles)} = ${averageRisk.toFixed(2)}`
 }
+
+export const formatWind = (mph: number) => `${Math.round(mph)} mph`
+export const formatRain = (inches: number) => `${inches.toFixed(2)} in/hr`
+export const formatSnow = (inches: number) => `${inches.toFixed(1)} in/hr`
+
+export const formatWeather = ({ windMph, rainInHr, snowInHr }: Checkpoint) =>
+  `Wind ${formatWind(windMph)}, rain ${formatRain(rainInHr)}, snow ${formatSnow(snowInHr)}`
 
 export const formatPounds = (pounds: number) => `${pounds.toLocaleString(LOCALE)} lb`

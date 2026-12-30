@@ -3,7 +3,7 @@ import { bandText } from './risk'
 import { describe, expect, it, vi } from 'vitest'
 import { assess } from '../api/sample/risk'
 import { readDemoWeather } from './demo'
-import { formatAverageRisk, formatDuration, formatOffset, formatTime } from './format'
+import { formatAverageRisk, formatDuration, formatOffset, formatTime, formatWeather } from './format'
 import { createLineLocator, headingAt, labelSpots, milesBetween, splitLine } from './geo'
 import { createForecastClock } from './forecastClock'
 import { invert, severityScore } from './heatmapRaster'
@@ -149,4 +149,8 @@ it('writes the risk bands of the brief', () => {
   expect(([1, 2, 3, 4, 5] as const).map((level) => bandText('wind', level))).toEqual(['Under 25', '25 to 34', '35 to 44', '45 to 54', '55 or more'])
   expect(bandText('rain', 2)).toBe('0.10 to 0.25')
   expect(bandText('snow', 5)).toBe('Over 3.0')
+})
+
+it('checkpoint weather is written with the units of the brief', () => {
+  expect(formatWeather({ windMph: 38, rainInHr: 0.5, snowInHr: 0 } as Checkpoint)).toBe('Wind 38 mph, rain 0.50 in/hr, snow 0.0 in/hr')
 })
