@@ -1,9 +1,24 @@
 # HaulCast walkthrough
 
-This page goes with the video and follows the same order. Each section shows a trip, what the app answers and the rule
-behind it.
+This page explains the video, which has no narration. Each section shows a trip, what the app answers and the rule behind
+it.
+
+**Video: https://www.loom.com/share/d82260a6f67945ebace65536c7a8fd23**
 
 **Live app: https://haulcast.dmsmariko.workers.dev/app**
+
+| Time | In the video |
+| --- | --- |
+| 0:00 | Landing page |
+| 1:00 | Los Angeles to San Francisco, 36,000 lb: three routes, B recommended, C closed by rain ([section 2](#2-a-route-closed-by-rain)) |
+| 1:30 | Wind and rain layers, then playback of routes B, A and C |
+| 6:00 | Checkpoints page, with the weather and the reason for each risk level |
+| 7:05 | The same trip with 51,000 lb: same answer, because the danger is rain and the load rules only cover wind |
+| 10:10 | Cheyenne to Salt Lake City, 36,000 lb: 39 mph wind on route C ([section 3](#3-the-load-changes-the-risk)) |
+| 13:50 | Checkpoints every 10, 50 and 25 miles |
+| 16:50 | Los Angeles to Camarillo: closer checkpoints change the answer ([section 5](#5-closer-checkpoints-find-more)) |
+
+Two results are only on this page: the Cheyenne trip with 45,000 lb, and a departure with no safe route.
 
 The trips use the live forecast of December 30, 2026, around 3 PM Pacific. Real weather changes several times a day, so
 the same trips give other results later. To see every risk level at any time, use the
@@ -64,7 +79,19 @@ lower: 1.04 against 1.11. The order of the brief puts risk before time.
 The heavy rain is over the destination when the truck arrives, so all three routes cross No Travel weather. The app
 recommends none of them. It says **Do not depart** and offers to change the departure time.
 
-## 5. The map and the forecast slider
+## 5. Closer checkpoints find more
+
+**Los Angeles, CA to Camarillo, CA. December 31, 8:00 AM. 36,000 lb.** From 16:50 in the video.
+
+| Checkpoints | Recommended | Why |
+| --- | --- | --- |
+| Every 25 or 50 miles | A, 1 h 04 min | Every route is Low, so the shortest drive wins |
+| Every 10 miles | C, 1 h 22 min | Routes A and B cross 1.05 in/hr of rain, which is No Travel |
+
+On route A, the rain is at mile 10, in Burbank. Checkpoints 25 miles apart pass over it. On short trips or in changing
+weather, 10 miles is the safer choice.
+
+## 6. The map and the forecast slider
 
 - **Risk, Wind, Rain, Snow** choose what the heatmap and the checkpoint labels show.
 - **The slider** covers 0 to 48 hours after departure. The truck stands where it will be at that hour.
@@ -73,7 +100,7 @@ recommends none of them. It says **Do not depart** and offers to change the depa
 - **10, 25 or 50 mi** changes the distance between checkpoints and keeps the chosen route.
 - **View checkpoints** lists every checkpoint of the route and writes out how the average risk is calculated.
 
-## 6. Risk rules
+## 7. Risk rules
 
 Each checkpoint takes the worst of its wind, rain and snow.
 
@@ -91,7 +118,7 @@ The load can raise the wind risk:
 Routes with any No Travel miles are ruled out. The others are ranked by fewest Severe miles, fewest High miles, lowest
 average risk, then shortest time.
 
-## 7. Where to find it in the code
+## 8. Where to find it in the code
 
 | Part | File |
 | --- | --- |

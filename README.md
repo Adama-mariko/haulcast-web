@@ -5,7 +5,8 @@ recommends the safest one. The map shows the routes, checkpoints, risk levels, E
 
 **Live app: https://haulcast.dmsmariko.workers.dev**
 
-New here? The [walkthrough](docs/WALKTHROUGH.md) shows real trips and the rule behind each answer.
+New here? Watch the [video](https://www.loom.com/share/d82260a6f67945ebace65536c7a8fd23), then read the [walkthrough](docs/WALKTHROUGH.md), which explains each trip and the rule
+behind it.
 
 This is the main repository. The project has three:
 
