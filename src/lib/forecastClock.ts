@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react'
 export const FORECAST_HOURS = 48
 /** The slider moves by quarter hours. */
 export const HOUR_STEP = 0.25
-const HOURS_PER_SECOND = 3
+/** Slow enough to read each checkpoint as the truck passes it. */
+const HOURS_PER_SECOND = 1
 
 export const toStep = (hour: number) => Math.round(hour / HOUR_STEP) * HOUR_STEP
 
