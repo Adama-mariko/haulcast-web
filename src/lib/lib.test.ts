@@ -1,5 +1,5 @@
 import { isAppAddress } from './page'
-import { bandText } from './risk'
+import { bandText, riskWithCause } from './risk'
 import { describe, expect, it, vi } from 'vitest'
 import { assess } from '../api/sample/risk'
 import { readDemoWeather } from './demo'
@@ -165,4 +165,11 @@ it('a new interval is the same trip, even when the response brings new objects',
   for (const change of [{ destination: place(38) }, { departureLocal: '2026-12-30T13:00' }, { loadLb: 45_000 }]) {
     expect(isSameTrip(request(), request(change))).toBe(false)
   }
+})
+
+it('the map names the cause of each risk', () => {
+  const cause = (level: number, reason: string) => riskWithCause({ level, reason } as Checkpoint, 45_000)
+  expect(cause(1, 'All below limits')).toBe('Low')
+  expect(cause(5, 'Rain 1.63 in/hr')).toBe('No Travel: rain 1.63 in/hr')
+  expect(cause(4, 'Wind 38 mph with a load over 40,000 lb')).toBe('Severe: wind 38 mph, 45,000 lb')
 })

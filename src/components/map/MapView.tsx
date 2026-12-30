@@ -299,6 +299,7 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
                   Mile {Math.round(checkpoint.mile)}, arriving {formatTime(checkpoint.eta, checkpoint.timeZone)}
                 </Typography>
                 <RiskChip level={checkpoint.level} />
+                <Typography variant="body2" sx={{ mt: 0.75, fontWeight: 600 }}>{checkpoint.reason}</Typography>
                 <Typography variant="caption" sx={{ display: 'block', mt: 0.75 }}>
                   {formatWeather(checkpoint)}
                 </Typography>

@@ -1,4 +1,4 @@
-import type { RiskLevel } from '../types'
+import type { Checkpoint, RiskLevel } from '../types'
 
 export const RISK_LEVELS: RiskLevel[] = [1, 2, 3, 4, 5]
 
@@ -25,6 +25,13 @@ export function bandText(kind: keyof typeof THRESHOLDS, level: RiskLevel): strin
   if (level === 5) return kind === 'wind' ? `${limits[3]} or more` : `Over ${limits[3]}`
   const upper = kind === 'wind' ? String(THRESHOLDS.wind[level - 1] - 1) : limits[level - 1]
   return `${limits[level - 2]} to ${upper}`
+}
+
+/** The level with its cause, short enough for the map: "Severe: wind 38 mph, 45,000 lb". */
+export function riskWithCause({ level, reason }: Checkpoint, loadLb: number): string {
+  if (level === 1) return RISK[level].label
+  const cause = reason.replace(/ with a load over [\d,]+ lb/, `, ${loadLb.toLocaleString('en-US')} lb`)
+  return `${RISK[level].label}: ${cause.toLowerCase()}`
 }
 
 /** What the load weight changes, in the driver's words. */
