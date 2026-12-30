@@ -19,7 +19,7 @@ This is the main repository. The project has three:
 - Up to three distinct routes, ranked by fewest Severe miles, fewest High miles, lowest average risk, then shortest time
 - Wind, rain, snow and load rules applied at each checkpoint, at the hour the truck gets there
 - A route with No Travel weather is never recommended. When all have some, the app says not to depart
-- A heatmap along the routes for risk, wind, rain or snow, with a slider and playback from 0 to 48 hours after departure
+- A heatmap along the routes for risk, wind, rain or snow, with a slider and playback from 0 to 48 hours after departure, with a pause when the truck arrives
 - Works on phones
 
 The landing page is at `/` and the app at `/app`.

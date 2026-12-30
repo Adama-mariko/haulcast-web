@@ -6,7 +6,6 @@ import MenuItem from '@mui/material/MenuItem'
 import { useState } from 'react'
 import { NAV } from './content'
 
-/** The page sections behind a button, where the bar is too narrow to list them. */
 export function MobileMenu() {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const open = !!anchor

@@ -1,6 +1,5 @@
 import type { RiskLevel } from '../../types'
 
-/** Sample-only copy of the Spotter rules. Django owns the real calculation. */
 export function assess(windMph: number, rainInHr: number, snowInHr: number, loadLb: number) {
   const wind = (windMph < 25 ? 1 : windMph < 35 ? 2 : windMph < 45 ? 3 : windMph < 55 ? 4 : 5) as RiskLevel
   const rain = (rainInHr < 0.1 ? 1 : rainInHr < 0.25 ? 2 : rainInHr < 0.5 ? 3 : rainInHr <= 1 ? 4 : 5) as RiskLevel

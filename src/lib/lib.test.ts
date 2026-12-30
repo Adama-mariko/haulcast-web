@@ -3,11 +3,11 @@ import { bandText, riskWithCause } from './risk'
 import { describe, expect, it, vi } from 'vitest'
 import { assess } from '../api/sample/risk'
 import { readDemoWeather } from './demo'
-import { formatAverageRisk, formatDuration, formatOffset, formatTime, formatWeather } from './format'
+import { formatAverageRisk, formatDateTime, formatDayTime, formatDuration, formatOffset, formatTime, formatWeather } from './format'
 import { createLineLocator, headingAt, labelSpots, milesBetween, splitLine } from './geo'
 import { createForecastClock } from './forecastClock'
 import { invert, severityScore } from './heatmapRaster'
-import { truckAt } from './truck'
+import { arrivalHour, truckAt } from './truck'
 import { isSameTrip } from './trip'
 import type { Checkpoint, RouteOption, TripRequest } from '../types'
 
@@ -16,6 +16,11 @@ describe('time formatting', () => {
     const eta = '2026-12-31T01:05:00Z'
     expect(formatTime(eta, 'America/Chicago')).toBe('7:05 PM CST')
     expect(formatTime(eta, 'America/Denver')).toBe('6:05 PM MST')
+  })
+  it('shows the local date, which can differ from the date at the origin', () => {
+    const eta = '2027-01-01T06:30:00Z'
+    expect(formatDateTime(eta, 'America/New_York')).toBe('Jan 1, 1:30 AM EST')
+    expect(formatDayTime(eta, 'America/Los_Angeles')).toBe('Thu, Dec 31, 10:30 PM PST')
   })
   it('rounds before splitting hours and minutes', () => {
     expect(formatDuration(3599)).toBe('1 h 00 min')
@@ -130,6 +135,24 @@ describe('demo weather', () => {
 it('writes the average risk so it can be checked by hand', () => {
   const route = { milesByLevel: { 1: 370.2, 2: 100, 3: 75, 4: 0, 5: 250 }, distanceMiles: 795.2, averageRisk: 2.572 } as RouteOption
   expect(formatAverageRisk(route)).toBe('(370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.57')
+})
+
+it('pauses when the truck arrives, then plays the rest of the forecast', () => {
+  const frames: FrameRequestCallback[] = []
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+  const departure = '2026-12-31T14:00:00Z'
+  const route = { distanceMiles: 380, checkpoints: [{ mile: 0, eta: departure }, { mile: 380, eta: '2026-12-31T20:44:37Z' }] } as RouteOption
+  const arrival = arrivalHour(route, departure)
+  const clock = createForecastClock()
+  clock.stopAt(arrival)
+  clock.play()
+  frames[0](performance.now() + 10_000)
+  expect([clock.getHour(), clock.isPlaying()]).toEqual([arrival, false])
+  expect(truckAt(route, departure, clock.getHour()).arrived).toBe(true)
+  clock.play()
+  frames[1](performance.now() + 60_000)
+  expect([clock.getHour(), clock.isPlaying()]).toEqual([48, false])
+  vi.unstubAllGlobals()
 })
 
 it('never plays before the departure when the first frame is older than the click', () => {

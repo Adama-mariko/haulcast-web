@@ -3,7 +3,7 @@ import Card from '@mui/material/Card'
 import CardActionArea from '@mui/material/CardActionArea'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
-import { formatDuration, formatMiles, formatTime } from '../lib/format'
+import { formatDateTime, formatDuration, formatMiles } from '../lib/format'
 import { RISK, RISK_LEVELS } from '../lib/risk'
 import { MONO } from '../theme'
 import type { RouteOption } from '../types'
@@ -17,7 +17,6 @@ function Stat({ label, value, color }: { label: string; value: string; color?: s
   )
 }
 
-/** Risk of each checkpoint in driving order, from origin to destination. */
 export function RiskStrip({ route }: { route: RouteOption }) {
   return (
     <Stack direction="row" aria-hidden sx={{ height: 8, borderRadius: 1, overflow: 'hidden' }}>
@@ -52,7 +51,7 @@ export function RouteCard({ route, selected, recommended, onSelect }: Props) {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>{route.name}</Typography>
             <Typography variant="caption" color="textSecondary">
-              {formatMiles(route.distanceMiles)}, arrives {formatTime(arrival.eta, arrival.timeZone)}
+              {formatMiles(route.distanceMiles)}, arrives {formatDateTime(arrival.eta, arrival.timeZone)}
             </Typography>
           </Box>
           <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
@@ -61,7 +60,6 @@ export function RouteCard({ route, selected, recommended, onSelect }: Props) {
           </Box>
         </Stack>
         <Box sx={{ my: 1.25 }}><RiskStrip route={route} /></Box>
-        {/* One line on desktop, where all three cards must fit without scrolling. */}
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', md: '1.3fr 1.15fr 0.95fr 0.95fr 1.15fr 0.95fr' }, gap: { xs: 1, md: 0.5 } }}>
           {RISK_LEVELS.map((level) => (
             <Stat key={level} label={RISK[level].label} value={formatMiles(route.milesByLevel[level])}

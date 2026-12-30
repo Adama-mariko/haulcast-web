@@ -1,17 +1,19 @@
 import type { Checkpoint, RouteOption } from '../types'
 
 export interface TruckPosition {
-  /** Share of the route already driven, from 0 to 1. */
   fraction: number
   mile: number
   checkpoint: Checkpoint
   arrived: boolean
 }
 
-/** Where the truck is `hour` hours after departure, read from the checkpoint ETAs. */
+export function arrivalHour({ checkpoints }: RouteOption, departure: string): number {
+  return (Date.parse(checkpoints[checkpoints.length - 1].eta) - Date.parse(departure)) / 3_600_000
+}
+
 export function truckAt(route: RouteOption, departure: string, hour: number): TruckPosition {
   const { checkpoints, distanceMiles } = route
-  const now = Date.parse(departure) + hour * 3_600_000
+  const now = Date.parse(departure) + Math.round(hour * 3_600_000)
   const last = checkpoints[checkpoints.length - 1]
   if (now >= Date.parse(last.eta)) return { fraction: 1, mile: distanceMiles, checkpoint: last, arrived: true }
 

@@ -22,14 +22,11 @@ import { IntervalToggle } from './IntervalToggle'
 import { PlaceField } from './PlaceField'
 
 const MAX_LOAD_LB = 80_000
-/** Departures reach 48 hours ahead. The origin's clock can be a few hours ahead of the browser's. */
 const MAX_HOURS_AHEAD = 48 + 6
 
 interface Props {
   error: ApiError | null
-  /** Lets the results send the driver straight to the departure date. */
   departureField: Ref<FieldRef<Dayjs | null>>
-  /** Called when any field changes, so an error about the previous trip does not linger. */
   onEdit: () => void
   onSubmit: (request: TripRequest) => void
 }
@@ -42,7 +39,6 @@ export function PlanForm({ error, departureField, onEdit, onSubmit }: Props) {
   const [intervalMiles, setIntervalMiles] = useState<IntervalMiles>(25)
   const [submitted, setSubmitted] = useState(false)
 
-  /** Wraps a setter so that using the field also clears the last error. */
   const editing = <T,>(set: (value: T) => void) => (value: T) => {
     set(value)
     onEdit()
@@ -54,9 +50,7 @@ export function PlanForm({ error, departureField, onEdit, onSubmit }: Props) {
       : destination.lat === origin?.lat && destination.lon === origin.lon ? 'Destination must differ from the origin.'
         : undefined,
     departure: !departure?.isValid() ? 'Enter a date and time.'
-      // One day of slack: the origin's time zone can differ from the browser's.
       : departure.isBefore(dayjs().startOf('day')) ? 'Departure is in the past.'
-        // Django knows the origin's clock, so it decides whether the departure is too far ahead.
         : undefined,
     load: load !== '' && loadLb >= 0 && loadLb <= MAX_LOAD_LB ? undefined : 'Enter a weight from 0 to 80,000 lb.',
   }

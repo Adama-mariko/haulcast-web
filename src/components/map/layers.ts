@@ -16,7 +16,6 @@ const ETAS = 'checkpoint-etas'
 const ETA_PADDING: ExpressionSpecification = ['interpolate', ['linear'], ['zoom'], 5, 26, 7, 14, 9, 4]
 const RESERVED = 'reserved-labels'
 
-/** Denser checkpoints get smaller dots, so they never merge into a band. */
 const DOT_SCALE = { 10: 0.6, 25: 1, 50: 1.2 }
 
 const collection = (features: Feature[] = []): FeatureCollection => ({ type: 'FeatureCollection', features })
@@ -25,7 +24,6 @@ const riskText = [
   'match', ['get', 'level'], ...RISK_LEVELS.flatMap((level) => [level, RISK[level].text]), '#ffffff',
 ] as unknown as ExpressionSpecification
 
-/** Sides of a checkpoint that face away from the road, by the direction of the road. */
 const CLEAR_SIDES = {
   steep: ['left', [0.9, 0], 'right', [-0.9, 0]],
   flat: ['bottom', [0, -0.9], 'top', [0, 0.9]],
@@ -35,7 +33,6 @@ const CLEAR_SIDES = {
 type RoadDirection = keyof typeof CLEAR_SIDES
 const DIRECTIONS = Object.keys(CLEAR_SIDES) as RoadDirection[]
 
-/** Labels stay on a clear side, so none can be read as the next checkpoint's. Dangerous ones may use any side, to always show. */
 const LABEL_SIDES = [
   'match', ['concat', ['get', 'road'], ['case', ['>=', ['get', 'level'], 3], '!', '']],
   ...DIRECTIONS.flatMap((road) => [
@@ -52,7 +49,6 @@ const riskColor = [
 const ENGLISH_NAME: ExpressionSpecification = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']]
 const TOWN_LAYERS = ['place_city_large', 'place_city', 'place_town', 'place_village']
 
-/** Hides the map's own name of the trip's cities ("Dallas, TX"), which our labels already show. */
 export function hideTownNames(map: Map, places: string[]) {
   const towns = places.map((place) => place.split(',')[0])
   for (const layer of TOWN_LAYERS) {
@@ -60,11 +56,9 @@ export function hideTownNames(map: Map, places: string[]) {
   }
 }
 
-/** The base style is very dim. Lighter names keep the map readable under the weather. */
 function brightenBaseMap(map: Map) {
   for (const layer of map.getStyle().layers) {
     if (layer.type !== 'symbol') continue
-    // The style also writes names in local scripts, such as Osage in Oklahoma, that its fonts lack.
     if (JSON.stringify(layer.layout?.['text-field'] ?? '').includes('name:nonlatin')) {
       map.setLayoutProperty(layer.id, 'text-field', ENGLISH_NAME)
     }
@@ -93,7 +87,6 @@ export function addTripLayers(map: Map) {
     id: ROUTES_SELECTED, type: 'line', source: ROUTES, layout: { 'line-join': 'round' },
     paint: { 'line-color': riskColor, 'line-width': 5 },
   })
-  // Invisible and wide, so thin lines are easy to tap.
   map.addLayer({ id: ROUTES_HIT, type: 'line', source: ROUTES, layout: round, paint: { 'line-width': 24, 'line-opacity': 0 } })
   map.addLayer({
     id: CHECKPOINTS, type: 'circle', source: CHECKPOINTS,
@@ -104,13 +97,11 @@ export function addTripLayers(map: Map) {
     layout: {
       'text-field': ['get', 'eta'], 'text-font': ['Noto Sans Regular'], 'text-size': 13,
       'text-variable-anchor-offset': LABEL_SIDES, 'text-max-width': 24,
-      // Worst weather is labeled first; more times appear while zooming in.
       'symbol-sort-key': ['-', 0, ['get', 'level']],
       'text-padding': ETA_PADDING,
     },
     paint: { 'text-color': riskText, 'text-halo-color': '#0b1118', 'text-halo-width': 2.5 },
   })
-  // Transparent copies of the HTML labels. MapLibre then keeps its own text from running under them.
   map.addLayer({
     id: RESERVED, type: 'symbol', source: RESERVED,
     layout: {
@@ -131,7 +122,6 @@ function roadDirection(before: Checkpoint, after: Checkpoint): RoadDirection {
   return dx * dy < 0 ? 'falling' : 'rising'
 }
 
-/** The road cut halfway between checkpoints wherever the risk level changes. */
 function riskSegments({ id, geometry, distanceMiles, checkpoints }: RouteOption): Feature[] {
   const levels = [checkpoints[0].level]
   const cuts: number[] = []
@@ -150,7 +140,6 @@ export function setTripData(map: Map, plan: TripPlan) {
   map.getSource<GeoJSONSource>(CHECKPOINTS)?.setData(collection(plan.routes.flatMap((route) =>
     route.checkpoints.map((c, index, all): Feature => {
       const last = all.length - 1
-      // Departure and arrival times are shown with the city names.
       const eta = index === 0 || index === last ? '' : formatTime(c.eta, c.timeZone)
       const withEta = (value: string) => eta && `${eta}\n${value}`
       return {
@@ -165,7 +154,6 @@ export function setTripData(map: Map, plan: TripPlan) {
     }))))
 }
 
-/** Writes the risk, wind, rain or snow at the truck's arrival under each time, to match the heatmap shown. */
 export function labelCheckpoints(map: Map, layer: HeatmapLayer) {
   const hasValues = layer !== 'off'
   map.setLayoutProperty(ETAS, 'text-field', ['get', hasValues ? layer : 'eta'])
@@ -182,7 +170,6 @@ export interface ReservedLabel {
   anchor: 'left' | 'right' | 'top' | 'bottom' | 'center'
 }
 
-/** Keeps checkpoint times from showing under the truck at the departure and the arrival. */
 export const CITY_SPOT = 'MMM\nMMM\nMMM'
 
 const RESERVED_OFFSET = { left: [1.6, 0], right: [-1.6, 0], top: [0, 2.7], bottom: [0, -2.7], center: [0, 0] }

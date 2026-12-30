@@ -9,7 +9,6 @@ import { theme } from './theme'
 
 const Page = isAppAddress(window.location) ? lazy(() => import('./AppPage')) : lazy(() => import('./landing/LandingPage'))
 
-// The hosted API sleeps when unused. Waking it now hides the start from the first search.
 if (import.meta.env.PROD) void fetch('/api/health').catch(() => undefined)
 
 createRoot(document.getElementById('root')!).render(

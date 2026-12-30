@@ -18,7 +18,6 @@ function cumulativeMiles(line: LonLat[]): number[] {
   return cumulative
 }
 
-/** Returns a function giving the position at a fraction (0 to 1) of a line's length. */
 export function createLineLocator(line: LonLat[]): (fraction: number) => LonLat {
   const cumulative = cumulativeMiles(line)
   const total = cumulative[cumulative.length - 1]
@@ -39,16 +38,13 @@ export function createLineLocator(line: LonLat[]): (fraction: number) => LonLat 
   }
 }
 
-/** Direction of travel at a fraction of a line, in degrees clockwise from north. */
 export function headingAt(locate: (fraction: number) => LonLat, fraction: number): number {
-  // Looking a little behind and ahead ignores small bends and the last city streets.
   const [lon1, lat1] = locate(fraction - 0.015)
   const [lon2, lat2] = locate(fraction + 0.015)
   const east = (lon2 - lon1) * Math.cos(rad((lat1 + lat2) / 2))
   return ((Math.atan2(east, lat2 - lat1) * 180) / Math.PI + 360) % 360
 }
 
-/** Cuts a line at increasing fractions of its length. Pieces share their end points. */
 export function splitLine(line: LonLat[], cuts: number[]): LonLat[][] {
   const cumulative = cumulativeMiles(line)
   const total = cumulative[cumulative.length - 1]
@@ -63,11 +59,9 @@ export function splitLine(line: LonLat[], cuts: number[]): LonLat[][] {
 
 export interface LabelSpot {
   at: LonLat
-  /** Side of the line that faces away from the closest other route. */
   side: 'east' | 'west'
 }
 
-/** A spot for each line's label: away from the other lines and from labels already placed. */
 export function labelSpots(lines: LonLat[][]): LabelSpot[] {
   const samples = lines.map((line) => {
     const at = createLineLocator(line)

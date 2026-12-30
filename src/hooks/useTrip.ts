@@ -5,7 +5,6 @@ import type { CorridorForecast, IntervalMiles, TripPlan, TripRequest } from '../
 const toApiError = (cause: unknown) =>
   cause instanceof ApiError ? cause : new ApiError('network', 'Something went wrong. Try again in a minute.')
 
-/** Owns the planned trip and its corridor forecast. A new request cancels the previous one. */
 export function useTrip() {
   const [plan, setPlan] = useState<TripPlan | null>(null)
   const [forecast, setForecast] = useState<CorridorForecast | null>(null)
@@ -34,7 +33,6 @@ export function useTrip() {
     }
   }, [])
 
-  /** Resolves to true when the plan is ready. The heatmap follows on its own. */
   const submit = useCallback(async (request: TripRequest) => {
     const signal = begin()
     try {
@@ -52,7 +50,6 @@ export function useTrip() {
     }
   }, [loadForecast])
 
-  /** Resamples the same trip. The corridor forecast does not depend on the interval. */
   const changeInterval = useCallback(async (intervalMiles: IntervalMiles) => {
     if (!plan) return
     const signal = begin()
@@ -74,7 +71,6 @@ export function useTrip() {
     setLoading(false)
   }, [])
 
-  /** Forgets the trip once its inputs change, so the map never shows routes for other inputs. */
   const reset = useCallback(() => {
     running.current?.abort()
     setLoading(false)

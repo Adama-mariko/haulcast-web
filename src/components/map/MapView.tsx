@@ -7,11 +7,11 @@ import { Map, NavigationControl, setWorkerUrl, type CanvasSource } from 'maplibr
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ForecastClock } from '../../lib/forecastClock'
-import { formatDuration, formatTime, formatWeather } from '../../lib/format'
+import { formatDay, formatDuration, formatTime, formatWeather } from '../../lib/format'
 import { boundsOf, createLineLocator, headingAt, labelSpots } from '../../lib/geo'
 import { createHeatmapRaster } from '../../lib/heatmapRaster'
 import { truckAt } from '../../lib/truck'
-import type { CorridorForecast, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
+import type { Checkpoint, CorridorForecast, HeatmapLayer, LonLat, RouteOption, TripPlan } from '../../types'
 import { RiskChip } from '../RiskChip'
 import { addTripLayers, CHECKPOINTS, CITY_SPOT, clearTripData, HEATMAP, hideTownNames, highlightRoute, labelCheckpoints, reserveLabels, ROUTES_HIT, setTripData } from './layers'
 import { MapMarker } from './MapMarker'
@@ -27,13 +27,10 @@ function describe({ id, durationSeconds, milesByLevel }: RouteOption) {
   return `${id}: ${formatDuration(durationSeconds)}${worst}`
 }
 
-/** The plan panel and its margins, on desktop. */
 const PANEL_WIDTH = 444
 const DOCK_MARGIN = 32
-/** A city label with its gap to the route. */
 const LABEL_HEIGHT = 95
 
-/** Room for the panels and city labels. A small window keeps only what the labels need, so the trip stays large. */
 function desktopPadding({ clientWidth, clientHeight }: HTMLElement, dockHeight: number) {
   const side = Math.min(120, (clientWidth - PANEL_WIDTH) * 0.12)
   return {
@@ -42,7 +39,6 @@ function desktopPadding({ clientWidth, clientHeight }: HTMLElement, dockHeight: 
   }
 }
 
-/** Folds the map credits behind their button, as MapLibre does when the map is dragged. */
 function foldCredits(map: Map) {
   const credits = map.getContainer().querySelector('.maplibregl-ctrl-attrib')
   credits?.classList.remove('maplibregl-compact-show')
@@ -50,7 +46,6 @@ function foldCredits(map: Map) {
 }
 
 function fitTrip(map: Map, bounds: [LonLat, LonLat], hasOverlays: boolean, dockHeight: number) {
-  // On a phone the map is a short strip until the results open; the resize that follows fits the trip.
   if (!hasOverlays && map.getCanvas().clientHeight < 280) return
   if (!hasOverlays) foldCredits(map)
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -66,14 +61,13 @@ interface Props {
   selectedId: string | null
   layer: HeatmapLayer
   clock: ForecastClock
-  /** True when panels float over the map, so the trip must fit beside them. */
   hasOverlays: boolean
-  /** Height of the forecast dock, or 0 while it is closed. */
   dockHeight: number
-  /** Grows with each search, which frames the map again. */
   searchCount: number
   onSelectRoute: (id: string) => void
 }
+
+const dayAndTime = ({ eta, timeZone }: Checkpoint) => `${formatDay(eta, timeZone)}\n${formatTime(eta, timeZone)}`
 
 export default function MapView({ plan, forecast, selectedId, layer, clock, hasOverlays, dockHeight, searchCount, onSelectRoute }: Props) {
   const container = useRef<HTMLDivElement>(null)
@@ -94,7 +88,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
         ],
       },
     })
-    // The base style names a city dot missing from its sprite; an empty pixel stands in for it.
     instance.setMissingStyleImageResolver((id) => {
       instance.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) })
     })
@@ -111,7 +104,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     }
   }, [])
 
-  // Clicks: a checkpoint opens its details, a route line selects the route.
   useEffect(() => {
     if (!map) return
     const onClick = (event: { point: { x: number; y: number } }) => {
@@ -144,7 +136,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     if (map) labelCheckpoints(map, layer)
   }, [map, layer])
 
-  // Refit after a search, not when the checkpoint interval changes.
   const intervalMiles = plan?.request.intervalMiles
   const bounds = useMemo(() => plan && boundsOf(plan.routes.flatMap((r) => r.geometry)), [plan])
   useEffect(() => {
@@ -154,7 +145,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     fitTrip(map, bounds, hasOverlays, dockHeight)
   }, [map, searchCount, bounds, hasOverlays, dockHeight])
 
-  // The phone map grows when results open, and any window can be resized or rotated.
   useEffect(() => {
     if (!map || !bounds) return
     const refit = () => fitTrip(map, bounds, hasOverlays, dockHeight)
@@ -182,7 +172,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     }
   }, [map, raster])
 
-  // Repaint straight from the clock, without a React render, at most once per frame.
   useEffect(() => {
     if (!map || !raster) return
     map.setLayoutProperty(HEATMAP, 'visibility', layer === 'off' ? 'none' : 'visible')
@@ -192,7 +181,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
       frame = 0
       raster.draw(layer, clock.getHour())
       const source = map.getSource<CanvasSource>(HEATMAP)
-      // play() then pause() uploads the canvas once instead of on every frame.
       source?.play()
       source?.pause()
     }
@@ -227,11 +215,10 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     if (!plan || !route) return []
     const { origin, destination } = plan.request
     const [first, last] = [route.checkpoints[0], route.checkpoints[route.checkpoints.length - 1]]
-    // Each city name sits on the side facing away from the trip, clear of every route.
     const originIsNorth = origin.lat > destination.lat
     return [
-      { place: origin, anchor: originIsNorth ? 'bottom' as const : 'top' as const, time: `Leave ${formatTime(first.eta, first.timeZone)}` },
-      { place: destination, anchor: originIsNorth ? 'top' as const : 'bottom' as const, time: `Arrive ${formatTime(last.eta, last.timeZone)}` },
+      { place: origin, anchor: originIsNorth ? 'bottom' as const : 'top' as const, time: `Leave ${dayAndTime(first)}` },
+      { place: destination, anchor: originIsNorth ? 'top' as const : 'bottom' as const, time: `Arrive ${dayAndTime(last)}` },
     ]
   }, [plan, route])
   useEffect(() => {
@@ -247,7 +234,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
     ])
   }, [map, plan, spots, places, hasOverlays])
 
-  // A checkpoint opened on an earlier plan closes by itself.
   const checkpoint = active && active.plan === plan && plan.routes.find((r) => r.id === active.routeId)?.checkpoints[active.index]
 
   return (
@@ -279,7 +265,6 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
                   label={hasOverlays ? describe(r) : r.id}
                   aria-label={describe(r)}
                   sx={{
-                    // The chip stays small on the map, with a 44 px touch area around it.
                     '&::after': { content: '""', position: 'absolute', inset: '-10px -9px' },
                     ...(!selected && { bgcolor: 'background.paper', border: 1, borderColor: 'divider', '&:hover': { bgcolor: 'divider' } }),
                   }}
@@ -291,7 +276,7 @@ export default function MapView({ plan, forecast, selectedId, layer, clock, hasO
             <MapMarker key={place.label} map={map} at={[place.lon, place.lat]} anchor={anchor} zIndex={2}>
               <Box sx={{ my: { xs: 4, md: 5 }, px: 1.25, py: 0.5, borderRadius: 1, textAlign: 'center', bgcolor: 'text.primary', color: 'background.default' }}>
                 <Typography variant="body2" sx={{ fontWeight: 700, lineHeight: 1.3 }}>{place.label}</Typography>
-                {hasOverlays && <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.3 }}>{time}</Typography>}
+                {hasOverlays && <Typography variant="caption" sx={{ display: 'block', lineHeight: 1.3, whiteSpace: 'pre-line' }}>{time}</Typography>}
               </Box>
             </MapMarker>
           ))}

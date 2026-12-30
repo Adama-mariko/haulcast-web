@@ -50,11 +50,9 @@ export function Card({ children }: { children: ReactNode }) {
   return <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 3.5 }, height: 1, transition: 'border-color 200ms', '&:hover': { borderColor: 'primary.main' } }}>{children}</Paper>
 }
 
-/** One gradient with hard stops, so no seam shows between checkpoints. */
 interface RiskBarProps {
   levels: RiskLevel[]
   height: number
-  /** Drive time of the route: longer drives fill more slowly. */
   minutes: number
   delay?: number
 }
@@ -77,7 +75,6 @@ interface SectionProps {
   id?: string
   title: string
   intro: string
-  /** Alternate sections sit on a darker band. */
   dark?: boolean
   children: ReactNode
 }

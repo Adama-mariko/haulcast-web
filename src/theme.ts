@@ -2,7 +2,6 @@ import { createTheme } from '@mui/material/styles'
 
 export const MONO = '"JetBrains Mono Variable", monospace'
 
-/** All visual decisions live here; components only use theme values and sx. */
 export const theme = createTheme({
   palette: {
     mode: 'dark',
@@ -26,7 +25,6 @@ export const theme = createTheme({
     button: { textTransform: 'none', fontWeight: 600 },
   },
   components: {
-    // Scrollbars are hidden everywhere; wheel, touch and keyboard scrolling still work.
     MuiCssBaseline: {
       styleOverrides: { '*': { scrollbarWidth: 'none' }, '*::-webkit-scrollbar': { display: 'none' } },
     },

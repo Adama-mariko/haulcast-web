@@ -16,7 +16,6 @@ import { arrive, glow, heading } from './style'
 
 const VERDICT = { 1: 'Recommended', 4: 'Severe', 5: 'Do not drive' } as Record<number, string>
 
-/** The three compared routes, over the corner of the map. */
 function RoutesPanel() {
   return (
     <Paper
