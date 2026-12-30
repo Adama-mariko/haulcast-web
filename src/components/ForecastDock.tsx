@@ -31,7 +31,7 @@ interface Props {
 export function ForecastDock({ plan, route, clock, forecastError, onRetryForecast }: Props) {
   const hour = useForecastHour(clock)
   const arrival = arrivalHour(route, plan.departure)
-  const shownHour = hour === arrival ? hour : toStep(hour)
+  const shownHour = hour < arrival ? Math.min(toStep(hour), arrival) : Math.max(toStep(hour), arrival)
   const playing = useIsPlaying(clock)
   const departureMs = Date.parse(plan.departure)
   const originZone = route.checkpoints[0].timeZone
