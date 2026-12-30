@@ -1,6 +1,6 @@
 import { isAppAddress } from './page'
 import { bandText, riskWithCause } from './risk'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { assess } from '../api/sample/risk'
 import { readDemoWeather } from './demo'
 import { formatAverageRisk, formatDateTime, formatDayTime, formatDuration, formatOffset, formatTime, formatWeather } from './format'
@@ -137,22 +137,42 @@ it('writes the average risk so it can be checked by hand', () => {
   expect(formatAverageRisk(route)).toBe('(370 mi × 1 + 100 mi × 2 + 75 mi × 3 + 250 mi × 5) ÷ 795 mi = 2.57')
 })
 
-it('pauses when the truck arrives, then plays the rest of the forecast', () => {
-  const frames: FrameRequestCallback[] = []
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+describe('playback at the arrival', () => {
   const departure = '2026-12-31T14:00:00Z'
   const route = { distanceMiles: 380, checkpoints: [{ mile: 0, eta: departure }, { mile: 380, eta: '2026-12-31T20:44:37Z' }] } as RouteOption
   const arrival = arrivalHour(route, departure)
-  const clock = createForecastClock()
-  clock.stopAt(arrival)
-  clock.play()
-  frames[0](performance.now() + 10_000)
-  expect([clock.getHour(), clock.isPlaying()]).toEqual([arrival, false])
-  expect(truckAt(route, departure, clock.getHour()).arrived).toBe(true)
-  clock.play()
-  frames[1](performance.now() + 60_000)
-  expect([clock.getHour(), clock.isPlaying()]).toEqual([48, false])
-  vi.unstubAllGlobals()
+
+  function playToArrival() {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => frames.push(callback))
+    vi.stubGlobal('cancelAnimationFrame', () => {})
+    const clock = createForecastClock()
+    clock.stopAt(arrival)
+    clock.play()
+    const arrivedAt = performance.now() + 10_000
+    const frameAt = (ms: number) => frames[frames.length - 1](arrivedAt + ms)
+    frameAt(0)
+    return { clock, frameAt }
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('waits 5 seconds, then plays the rest of the forecast', () => {
+    const { clock, frameAt } = playToArrival()
+    expect(clock.getHour()).toBe(arrival)
+    expect(truckAt(route, departure, clock.getHour()).arrived).toBe(true)
+    frameAt(4900)
+    expect([clock.getHour(), clock.isPlaying()]).toEqual([arrival, true])
+    frameAt(6000)
+    expect(clock.getHour()).toBeCloseTo(arrival + 1.1)
+    frameAt(60_000)
+    expect([clock.getHour(), clock.isPlaying()]).toEqual([48, false])
+  })
+
+  it('stays at the arrival when paused during the wait', () => {
+    const { clock } = playToArrival()
+    clock.pause()
+    expect([clock.getHour(), clock.isPlaying()]).toEqual([arrival, false])
+  })
 })
 
 it('never plays before the departure when the first frame is older than the click', () => {
